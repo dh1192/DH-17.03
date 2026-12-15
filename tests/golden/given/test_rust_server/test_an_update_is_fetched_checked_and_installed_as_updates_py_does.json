@@ -1,0 +1,8 @@
+{
+"restart": [
+["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", "$ErrorActionPreference = 'SilentlyContinue'\nWait-Process -Id <pid> -Timeout 60\nif ((Get-FileHash -Algorithm SHA256 -LiteralPath '<setup>').Hash -eq '222f90b3d2e158acc9ceff0c01c7f6ba6e3b63d20bd1ad20f473a04f6ae812b8') { Start-Process -FilePath '<setup>' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }\nStart-Process -FilePath '<program>' -WorkingDirectory '<its folder>'\nRemove-Item -LiteralPath '<setup's folder>' -Recurse -Force"]
+],
+"update": [
+{"files": "https://github.com/syntensa/libre-panel/releases/download/", "idle": {"state": "idle", "version": "", "how": "", "file": "", "where": "", "done": 0, "total": 0, "checked": false, "error": ""}}
+]
+}

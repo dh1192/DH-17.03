@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="348" viewBox="0 0 1000 348" role="img" aria-label="DH 17.03 feature overview, schematic">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a27"/><stop offset="1" stop-color="#0b1019"/></linearGradient></defs>
+<rect width="1000" height="348" rx="24" fill="url(#bg)"/><g font-family="Segoe UI, Arial, sans-serif">
+<path d="M38 40h18l14 14v20L56 88H38zm44 0v48m27-48v48M82 64h27" fill="none" stroke="#54dac7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="131" y="64" fill="#f5f7fa" font-size="35" font-weight="700">DH 17.03</text><text x="132" y="89" fill="#9db0c5" font-size="15">HARDWARE &amp; AI MONITOR</text>
+<rect x="40" y="116" width="920" height="184" rx="15" fill="#0b111a" stroke="#314257" stroke-width="2"/>
+<rect x="57" y="133" width="260" height="150" rx="10" fill="#162535"/><rect x="331" y="133" width="352" height="150" rx="10" fill="#162535"/><rect x="697" y="133" width="246" height="150" rx="10" fill="#162535"/>
+<g fill="#9db0c5" font-size="13" font-weight="600"><text x="76" y="159">HARDWARE</text><text x="350" y="159">AI SUBSCRIPTION QUOTA</text><text x="716" y="159">PANEL &amp; MEDIA</text></g>
+<g fill="#e9eff7" font-size="19" font-weight="600"><text x="76" y="191">CPU  ·  GPU</text><text x="350" y="191">Codex / Claude</text><text x="716" y="191">MAJESTY 9.16&quot;</text></g>
+<g fill="#b4c4d3" font-size="15"><text x="76" y="216">Load · temp · power</text><text x="76" y="240">Clock · fans · sensors</text><text x="350" y="216">4 + 4 local profiles</text><text x="350" y="240">Antigravity · one session</text><text x="716" y="216">1920 × 462</text><text x="716" y="240">Themes · rotation · video</text></g>
+<g fill="#4ccdbb"><rect x="76" y="259" width="120" height="5" rx="2.5"/><rect x="350" y="259" width="156" height="5" rx="2.5"/><rect x="716" y="259" width="135" height="5" rx="2.5"/></g>
+<text x="40" y="326" fill="#a3b2c2" font-size="12">FEATURE OVERVIEW · ILLUSTRATION, NOT LIVE READINGS</text><text x="960" y="326" fill="#e2b46f" font-size="12" text-anchor="end">WINDOWS x64 · DEVELOPMENT SNAPSHOT</text></g></svg>

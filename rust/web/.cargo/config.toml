@@ -1,0 +1,7 @@
+[build]
+target = "wasm32-wasip1"
+
+[target.wasm32-wasip1]
+# What every browser has had for years: memory copied in one instruction, and a float made an
+# int without a check around it.
+rustflags = ["-C", "target-feature=+bulk-memory,+nontrapping-fptoint,+sign-ext"]

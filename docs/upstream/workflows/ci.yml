@@ -1,0 +1,1334 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: ["handoff/**"]  # mailbox branches carry only notes
+    paths-ignore: ["community/themes/**"]  # (a shared theme merged: see below)
+  pull_request:
+    # A shared theme's pull request (community-theme.yml opens it once the theme passed its
+    # check) adds the theme beside the list and nothing else. No test here looks at that
+    # folder, and a run for it would first wait for someone's approval (a bot opened the pull
+    # request) and then take half an hour: such a pull request, and its merge, run nothing.
+    paths-ignore: ["community/themes/**"]
+  # (release.yml: the downloads of a release are those this workflow builds and tries, with
+  # "fresh": the libraries and the Rust dependencies those downloads carry built from their
+  # sources, nothing taken from a run before, as nothing pins what such a run kept; elsewhere
+  # inputs.fresh is not there, which reads as false)
+  workflow_call:
+    inputs:
+      fresh:
+        description: "Build everything from its sources, nothing a run before kept"
+        type: boolean
+        default: false
+  # by hand: "quick" builds and packages the downloads and tries them, without the test suites
+  # and the Rust comparisons (an hour on Windows): to see a change of the packaging in minutes;
+  # "answers" runs the comparisons without holding them to their snapshots (tests/golden),
+  # and what they answer is the run's golden-Linux and golden-Windows files: to record the
+  # snapshots anew on both systems (`python tests/golden.py take`), for a change meant to be
+  # seen or where a new runner image draws a pixel otherwise (its C library's float functions)
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "Only build, package and try the downloads (no test suites)"
+        type: boolean
+        default: false
+      answers:
+        description: "Run the comparisons unchecked; their answers are the run's golden-* files"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push to a branch makes an older run on it moot: that run is cancelled and the
+# runners go to the newer one (on main every run finishes). Pull requests and a release's
+# run (workflow_call) are each a group of their own.
+concurrency:
+  group: ${{ github.event_name == 'push' && format('ci-{0}', github.ref) || format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+
+jobs:
+  changes:
+    # Which jobs this commit needs (tools/ci_jobs.py): those that read what it differs in from
+    # main (on a branch; a pull request: from its base), so that a run cancelled by a newer
+    # push leaves nothing untested. Everything where that is not known (a path its rules do
+    # not know, a change of the workflows, no main to compare with, any error), for a run by
+    # hand (within "quick") and for release.yml; on main everything, unless this commit passed
+    # this workflow on another branch already (main is moved forward to such commits only).
+    # Each job asks "!= 'false'", so that a switch that is not there runs it; a job whose
+    # needs were skipped is skipped too (try, appimage), and so are their needs' switches.
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read  # (on main: this workflow's runs for the same commit)
+    outputs:
+      lint: ${{ steps.jobs.outputs.lint }}
+      test: ${{ steps.jobs.outputs.test }}
+      site: ${{ steps.jobs.outputs.site }}
+      build: ${{ steps.jobs.outputs.build }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # (main and where this commit leaves it)
+          filter: blob:none  # (the commits and trees; a file's content only as checked out)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - id: jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/ci_jobs.py
+
+  lint:
+    needs: changes
+    if: ${{ needs.changes.outputs.lint != 'false' }}
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.16.9  # keep in sync with the dev extra
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    # The Python package (the plugin host and the plugin API, on every Python a pip or pipx
+    # install may give it) and the tests that need no build of Rust's (the others skip here
+    # and run in the jobs rust-compare-* and site)
+    needs: changes
+    if: ${{ !inputs.quick && needs.changes.outputs.test != 'false' }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      # (what fetch_tools.py downloaded in a run before: it takes a file kept there only where
+      # it is the one it pins, else downloads it again; GitHub's release files answered 504
+      # for longer than it asks again, and failed every job that downloads them)
+      - name: The downloads a run before kept
+        id: tools-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: ffmpeg for the video mode tests
+        # The FFmpeg build the downloads carry (packaging/fetch_tools.py: pinned, from its
+        # project's releases on GitHub, checked, asked again when a server fails), on Windows
+        # and Linux alike: Chocolatey's server failed runs with 504, and Ubuntu's mirror took
+        # half an hour to install ffmpeg, both before a test had run.
+        shell: bash
+        run: |
+          python packaging/fetch_tools.py "$RUNNER_TEMP/tools" --cache "$RUNNER_TEMP/tools-cache"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cygpath -w "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          else
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+          export PATH="$RUNNER_TEMP/tools:$PATH"
+          ffmpeg -hide_banner -encoders | grep libx264
+      - name: Kept for the runs after
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - run: pytest -q -rs --durations=20
+      - name: The stacks of a test that hung
+        if: failure()
+        shell: bash
+        run: cat "$RUNNER_TEMP/hang-traceback.txt" 2>/dev/null || true
+
+  site:
+    # The website (site/, docs/WEBSITE.md) in a real browser: put together as tools/check_pages.py
+    # puts it together for GitHub Pages, its live panel (the renderer as WebAssembly, made by
+    # tools/web_panel.py and kept in site/live) drawing the app's themes, and every picture,
+    # link and file its pages name. Nothing of it needs a build of Rust's: a change of the
+    # website has its verdict in minutes.
+    needs: changes
+    if: ${{ !inputs.quick && needs.changes.outputs.site != 'false' }}
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # (test_pages.py imports the package and the recipes of the pictures and clips)
+      - run: pip install -e ".[dev]" playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest -q -rs --durations=10 tests/test_site_live.py tests/test_pages.py
+
+  engine:
+    # Libre Panel's own engine (engine/, Rust; docs/ROADMAP.md): built against libx264 (Ubuntu's
+    # package; on Windows MSYS2's, linked in), its own tests, and the tests of it as a program
+    # of its own (tests/test_engine_program.py: its tables, the YUV it makes, byte for byte as
+    # Pillow defines it) with the engine it built. What the Rust app makes of it is the job
+    # `rust-compare-*`'s (tests/test_rust_app.py).
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: libx264 (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libx264-dev
+      - name: MinGW and libx264 (MSYS2, Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          update: false
+          # (x264's library alone: the package mingw-w64-x86_64-x264 is its program, which
+          # brings ffmpeg and a hundred more, a download that once broke off)
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-libx264
+      - name: Build and test the engine
+        shell: bash
+        run: |
+          rustup component add rustfmt clippy
+          cd engine
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            mingw="$(cygpath -u '${{ steps.msys2.outputs.msys2-location }}')/mingw64"
+            export PATH="$mingw/bin:$PATH" CC=gcc AR=ar X264_DIR="$(cygpath -m "$mingw")" X264_STATIC=1
+            export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=gcc RUSTFLAGS="-C target-feature=+crt-static"
+            rustup target add x86_64-pc-windows-gnu
+            target="--target x86_64-pc-windows-gnu"
+            built="target/x86_64-pc-windows-gnu/release/libre-panel-engine.exe"
+          else
+            target=""
+            built="target/release/libre-panel-engine"
+          fi
+          cargo fmt --check
+          cargo clippy --release $target -- -D warnings
+          cargo test --release $target
+          cargo build --release $target
+          "./$built" version
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            echo "LIBRE_PANEL_ENGINE=$(cygpath -w "$PWD/$built")" >> "$GITHUB_ENV"
+          else
+            echo "LIBRE_PANEL_ENGINE=$PWD/$built" >> "$GITHUB_ENV"
+          fi
+      - run: pip install -e ".[dev]"
+      - name: The downloads a run before kept
+        id: tools-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: ffmpeg (decodes what the engine made)
+        shell: bash
+        run: |
+          python packaging/fetch_tools.py "$RUNNER_TEMP/tools" --cache "$RUNNER_TEMP/tools-cache"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cygpath -w "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          else
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+      - name: Kept for the runs after
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: The version of MSYS2's libx264
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: echo "X264_PACKAGE=$(pacman -Q mingw-w64-x86_64-libx264)" >> "$(cygpath -u "$GITHUB_ENV")"
+      - name: The version of Ubuntu's libx264
+        if: runner.os == 'Linux'
+        run: echo "X264_PACKAGE=libx264-dev $(dpkg-query -W -f='${Version}' libx264-dev)" >> "$GITHUB_ENV"
+      - name: Into the tools, as the release puts it there
+        # The release's own steps (release.yml): packaging/add_engine.py puts the engine next to
+        # the ffmpeg fetched above and says it in SOURCES.txt; check_tools.py checks the files
+        # against SOURCES.txt and runs the engine.
+        shell: bash
+        run: |
+          target=""
+          if [ "$RUNNER_OS" = "Windows" ]; then target="--cargo-target x86_64-pc-windows-gnu"; fi
+          python packaging/add_engine.py "$RUNNER_TEMP/tools" "$LIBRE_PANEL_ENGINE" $target \
+            --x264 "from $X264_PACKAGE" --x264-source "x264: https://code.videolan.org/videolan/x264"
+          grep -q "^nusb " "$RUNNER_TEMP/tools/licenses/libre-panel-engine-crates.txt"
+          python - "$RUNNER_TEMP/tools" <<'CHECK'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "packaging")
+          import check_tools
+          tools = Path(sys.argv[1])
+          names = check_tools.check_files(tools)
+          engine = next(name for name in names if name.startswith("libre-panel-engine"))
+          check_tools.check_engine(tools / engine)
+          CHECK
+          cat "$RUNNER_TEMP/tools/SOURCES.txt"
+      # (the engine with its notes, for the build of Rust to try a panel with: the job `try`)
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: engine-windows
+          path: |
+            ${{ runner.temp }}/tools/libre-panel-engine.exe
+            ${{ runner.temp }}/tools/SOURCES.txt
+            ${{ runner.temp }}/tools/licenses
+          retention-days: 7
+      - name: The tests of the engine as a program
+        run: pytest -q -rs tests/test_engine_program.py
+
+  rust-check:
+    # The checks of the Rust code that the comparisons do not wait for, on each system: its
+    # form (rustfmt), clippy's lints (every target, the tests' too; a warning fails), the
+    # crates' own tests, and the website's panel compiling for the browser (Linux). A job
+    # beside the builds: on Windows the tests' build and clippy were two thirds of the build's
+    # eleven minutes (and `cargo build` after `cargo test` built the app's crates again, with
+    # other features); a failed check fails the run, and holds back no comparison. Not with
+    # "quick", which builds and tries the downloads without the tests.
+    needs: changes
+    if: ${{ !inputs.quick && needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      # (as the crates' tests had it in the build before)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # (the crates' build scripts look for GTK and WebKitGTK: tao's and wry's; the tray icon
+      # loads AppIndicator as it runs; Xvfb and stalonetray, as the build's tests had them)
+      - name: GTK, WebKitGTK and AppIndicator for the crates and their tests (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-1 xvfb stalonetray
+      - name: The crates' form and lints
+        shell: bash
+        working-directory: rust
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --all --check
+          cargo clippy --release --all-targets -- -D warnings
+      # (after a failed lint too: one push says both)
+      - name: The crates' own tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        working-directory: rust
+        run: cargo test --release
+      # the website's live panel (rust/web, docs/WEBSITE.md): the renderer as it is now still
+      # compiles for the browser. Checked, not linked: the program itself, with its FreeType,
+      # is built by tools/web_panel.py for a release.
+      - name: The website's panel compiles for the browser (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        working-directory: rust/web
+        run: |
+          rustup target add wasm32-wasip1
+          cargo fmt --all --check
+          cargo clippy --release --locked -- -D warnings
+
+  rust-linux:
+    # Libre Panel in Rust (docs/RUST.md): the workspace's crates built (their own tests, rustfmt
+    # and clippy are the job rust-check's), and what is made of the programs on Windows
+    # (lp-panel, the folder to try). Their comparisons
+    # (tests/test_rust_*.py, through lp-check: against their snapshots, tests/golden, and
+    # against Pillow and Python's library), the running app and the app in a browser take half
+    # an hour and more one after the other: the programs go to the jobs rust-compare-*, which
+    # run them in parts side by side.
+    # A job for each system, not a matrix: a job that needs a matrix waits for all of its legs,
+    # and Linux's comparisons waited six minutes for Windows' build. Both run the same steps
+    # (the YAML anchor &rust-build here, its alias in rust-windows), each told apart by
+    # runner.os as before; the names are the matrix's, which the checks are known by.
+    name: rust (ubuntu-latest)
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps: &rust-build
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # (the app's window is WebKitGTK's on Linux: tao and wry build against GTK 3 and it)
+      - name: GTK and WebKitGTK for the window (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev
+      # The dependencies as a run before compiled them (this step, its key's and the last two
+      # of the job; to be left out, all four go): cargo's downloads and rust/target, keyed by
+      # the job, the system, its image, the compiler and rust/Cargo.lock (not in rust-check,
+      # which nothing waits for: its own entries would double what the caches weigh),
+      # so that a new lock, compiler or image starts anew; exact keys only, saved only where the
+      # key was missed, so it never grows. Without the workspace's own crates (tools/ci_deps.py
+      # takes them out before it is saved): those are built from the checkout every time, and
+      # cargo takes a dependency from it only where its fingerprint is the same. Not for a
+      # release ("fresh"): its programs are built from the sources alone.
+      - name: The compiler and the image (the key of the compiled dependencies)
+        id: rust-key
+        shell: bash
+        run: |
+          compiler=$(rustc -V | cut -d' ' -f2,3 | tr -d '(' | tr ' ' '-')
+          echo "key=rust-deps-$GITHUB_JOB-$RUNNER_OS-$ImageOS-$compiler" >> "$GITHUB_OUTPUT"
+      - name: The dependencies as a run before compiled them
+        if: ${{ !inputs.fresh }}
+        id: rust-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            rust/target/
+          key: ${{ steps.rust-key.outputs.key }}-${{ hashFiles('rust/Cargo.lock') }}
+      # (only what the comparisons and the downloads take: the crates' form, lints and own
+      # tests are the job rust-check's, beside this one)
+      - name: Build the crates
+        shell: bash
+        working-directory: rust
+        run: cargo build --release
+      # (the Pillow the comparisons are made with: docs/RUST.md; a new one changes nothing unseen)
+      - run: pip install -e ".[dev]" pillow==13.0.0
+      # Libre Panel's engine, which has the TURZX panels: with it the job rust-compare-linux
+      # runs the program in Rust against the simulated panel (tests/test_rust_app.py: video, its
+      # bit rate, single pictures, a hung decoder); without it those are skipped, as they are
+      # on Windows, where the engine job builds it
+      - name: The engine for the program's panels (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libx264-dev
+          cargo build --release --manifest-path engine/Cargo.toml
+      # (the FFmpeg the downloads carry, as the other jobs fetch it: the folder to try carries it)
+      - name: The downloads a run before kept
+        id: tools-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: ffmpeg for the folder to try
+        shell: bash
+        run: |
+          python packaging/fetch_tools.py "$RUNNER_TEMP/tools" --cache "$RUNNER_TEMP/tools-cache"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cygpath -w "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          else
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+      - name: Kept for the runs after
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      # Windows' Pillow has libjpeg-turbo and libwebp built in, where Linux's has them as files
+      # for lp-check to load: here they are built as Pillow's wheel has them (the same
+      # versions, MSVC, libjpeg-turbo's SIMD), so the JPEG and WebP comparisons run here too
+      # (their sources as a run before kept them, each taken only where it is the pinned one,
+      # else downloaded again; the key names the versions, so new ones are kept anew)
+      - name: The libraries' sources a run before kept (Windows)
+        if: runner.os == 'Windows'
+        id: libs-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/libs-cache
+          key: libs-${{ runner.os }}-libjpeg-turbo-3.2.0-libwebp-1.6.0-freetype-2.14.3
+      - name: The sources of libjpeg-turbo 3.2.0, libwebp 1.6.0 and FreeType 2.14.3 (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/libs" "$RUNNER_TEMP/libs-cache" && cd "$RUNNER_TEMP/libs"
+          get() {  # (file, its SHA-256, where it is)
+            if ! (cd ../libs-cache && echo "$2  $1" | sha256sum -c --status 2> /dev/null); then
+              curl -sSfL --retry 6 --retry-delay 20 -o "../libs-cache/$1" "$3"
+            else
+              echo "kept from a run before: $1"
+            fi
+            cp "../libs-cache/$1" "$1"
+            echo "$2  $1" | sha256sum -c
+          }
+          get jpeg.tar.gz 6f30092cef9fb839779646608f4ee14ae3cbac989c47fa05e841b0841f09878e \
+            https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0.tar.gz
+          get webp.tar.gz e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564 \
+            https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+          get freetype.tar.gz e61b31ab26358b946e767ed7eb7f4bb2e507da1cfefeb7a8861ace7fd5c899a1 \
+            https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.gz
+          # (unpacked whether the libraries are built or kept: the downloads carry their licences)
+          tar -xzf jpeg.tar.gz && tar -xzf webp.tar.gz && tar -xzf freetype.tar.gz
+      - name: Kept for the runs after (Windows)
+        if: runner.os == 'Windows' && steps.libs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/libs-cache
+          key: libs-${{ runner.os }}-libjpeg-turbo-3.2.0-libwebp-1.6.0-freetype-2.14.3
+      # The libraries as a run before built them (packaging/windows/build_libs.py: the same DLLs
+      # every time, two minutes to build), keyed by what could change them: the sources' archives
+      # (their bytes, which the step above checked against the pinned SHA-256), the script's
+      # commands and the runner's image (ImageOS: a new Windows image brings a new Visual Studio;
+      # not ImageVersion, which changes weekly and is rolled out over days, so that a run's two
+      # jobs could keep two keys). Exact keys only; saved where the key was missed, so a stale
+      # build is never taken. To build anew by hand: any change of the script. Not for a release
+      # ("fresh"): the DLLs its downloads carry are built from the sources checked above.
+      - name: The key of the built libraries (Windows)
+        if: runner.os == 'Windows'
+        id: libs-key
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/libs"
+          sources=$(sha256sum jpeg.tar.gz webp.tar.gz freetype.tar.gz | sha256sum | cut -c1-16)
+          echo "key=libs-built-$RUNNER_OS-$ImageOS-$sources" >> "$GITHUB_OUTPUT"
+      - name: The libraries a run before built (Windows)
+        if: ${{ runner.os == 'Windows' && !inputs.fresh }}
+        id: libs-built
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/libs-built
+          key: ${{ steps.libs-key.outputs.key }}-${{ hashFiles('packaging/windows/build_libs.py') }}
+      - name: libjpeg-turbo 3.2.0, libwebp 1.6.0 and FreeType 2.14.3 built (Windows)
+        if: ${{ runner.os == 'Windows' && (inputs.fresh || steps.libs-built.outputs.cache-hit != 'true') }}
+        shell: bash
+        run: python packaging/windows/build_libs.py "$RUNNER_TEMP/libs" "$RUNNER_TEMP/libs-built"
+      - name: The built libraries kept for the runs after (Windows)
+        if: ${{ runner.os == 'Windows' && !inputs.fresh && steps.libs-built.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/libs-built
+          key: ${{ steps.libs-key.outputs.key }}-${{ hashFiles('packaging/windows/build_libs.py') }}
+      # (built or kept: where the steps after take them, beside their sources and licences)
+      - name: libjpeg-turbo, libwebp and FreeType for the comparisons and the app (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python -c "from PIL import features as f; print('Pillow has libjpeg-turbo', f.version_feature('libjpeg_turbo'), 'and libwebp', f.version_module('webp'))"
+          cp -r "$RUNNER_TEMP/libs-built/." "$RUNNER_TEMP/libs/"
+          cd "$RUNNER_TEMP/libs"
+          ls -l jpeg/Release/*.dll webp/Release/*.dll freetype/Release/*.dll
+          # (libwebp's DLLs find each other, and libsharpyuv, on the PATH)
+          cygpath -w "$PWD/webp/Release" >> "$GITHUB_PATH"
+          echo "LP_LIBJPEG=$(cygpath -w "$PWD/jpeg/Release/jpeg62.dll")" >> "$GITHUB_ENV"
+          echo "LP_LIBWEBP=$(cygpath -w "$PWD/webp/Release/libwebp.dll")" >> "$GITHUB_ENV"
+          echo "LP_LIBWEBPDEMUX=$(cygpath -w "$PWD/webp/Release/libwebpdemux.dll")" >> "$GITHUB_ENV"
+          echo "LP_LIBWEBPMUX=$(cygpath -w "$PWD/webp/Release/libwebpmux.dll")" >> "$GITHUB_ENV"
+      # the programs for the job rust-compare (with Linux's engine, Windows' libraries): in a
+      # tar, which keeps the executable bits that an artifact's zip would lose
+      - name: The programs for the comparisons
+        if: ${{ !inputs.quick }}
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            find rust/target/release -maxdepth 1 -type f \( -name "*.exe" -o -name "*.dll" \) > programs.txt
+            mkdir -p win-libs/jpeg/Release win-libs/webp/Release win-libs/freetype/Release
+            cp "$RUNNER_TEMP/libs/jpeg/Release/jpeg62.dll" win-libs/jpeg/Release/
+            cp "$RUNNER_TEMP"/libs/webp/Release/*.dll win-libs/webp/Release/
+            cp "$RUNNER_TEMP/libs/freetype/Release/freetype.dll" win-libs/freetype/Release/
+            echo win-libs >> programs.txt
+          else
+            find rust/target/release -maxdepth 1 -type f -perm -u+x > programs.txt
+            echo engine/target/release/libre-panel-engine >> programs.txt
+          fi
+          tar -cf rust-programs.tar -T programs.txt
+          tar -tvf rust-programs.tar
+          rm -rf programs.txt win-libs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.quick }}
+        with:
+          name: rust-programs-${{ runner.os }}
+          path: rust-programs.tar
+          retention-days: 1
+      # lp-panel, for a panel's owner to try the panel with the driver in Rust (the MAJESTY
+      # 9.16"'s first): with the libjpeg it saves its pictures with, and their licences
+      - name: lp-panel to try a panel with (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir lp-panel
+          cp rust/target/release/lp-panel.exe rust/devices/lp-panel.txt lp-panel/
+          cp "$RUNNER_TEMP/libs/jpeg/Release/jpeg62.dll" lp-panel/
+          cp "$RUNNER_TEMP/libs/libjpeg-turbo-3.2.0/LICENSE.md" lp-panel/LICENSE-libjpeg-turbo.md
+          cp "$RUNNER_TEMP/libs/libjpeg-turbo-3.2.0/README.ijg" lp-panel/README-libjpeg.ijg
+          cp LICENSE lp-panel/LICENSE-libre-panel.txt
+          ./lp-panel/lp-panel.exe list
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: lp-panel-windows
+          path: lp-panel
+          retention-days: 30
+      # libre-panel.exe with what it loads and the app's themes, fonts and languages, as a
+      # folder that runs by itself: it draws a frame from there, with none of this job's
+      # libraries named to it
+      - name: libre-panel to try on a PC (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          libs="$RUNNER_TEMP/libs"
+          mkdir -p libre-panel-rust/share/libre-panel libre-panel-rust/licenses
+          cp rust/target/release/libre-panel.exe rust/target/release/LibrePanel.exe \
+            rust/target/release/libre-panel-window.exe rust/target/release/libre-panel-tray.exe \
+            libre-panel-rust/
+          cp rust/app/try-windows.txt libre-panel-rust/README.txt
+          cp "$libs/freetype/Release/freetype.dll" "$libs/jpeg/Release/jpeg62.dll" libre-panel-rust/
+          cp "$libs"/webp/Release/*.dll libre-panel-rust/
+          # (Libre Panel's files: themes, fonts, translations, pictures, the app's pages)
+          cp -r data/. libre-panel-rust/share/libre-panel/
+          # (and the time zones, which Windows has none of that the app reads: those of the
+          # tzdata package, which the Python app's downloads carried, as pip installed it
+          # above with Libre Panel's package)
+          python packaging/zones.py libre-panel-rust/share/libre-panel/tzdata
+          test -f libre-panel-rust/share/libre-panel/tzdata/zoneinfo/Europe/Istanbul
+          cp LICENSE libre-panel-rust/licenses/LICENSE-libre-panel.txt
+          # (ffmpeg, PresentMon and PawnIO's installer, as the downloads carry them: pinned and
+          # checked by fetch_tools.py above, with their licences and SOURCES.txt)
+          mkdir -p libre-panel-rust/tools
+          cp -r "$RUNNER_TEMP/tools/." libre-panel-rust/tools/
+          test -f libre-panel-rust/tools/ffmpeg.exe && test -f libre-panel-rust/tools/PawnIO_setup.exe
+          cp NOTICE.md libre-panel-rust/licenses/
+          cp "$libs/freetype-2.14.3/LICENSE.TXT" libre-panel-rust/licenses/LICENSE-freetype.txt
+          cp "$libs/freetype-2.14.3/docs/FTL.TXT" libre-panel-rust/licenses/FTL-freetype.txt
+          cp "$libs/libjpeg-turbo-3.2.0/LICENSE.md" libre-panel-rust/licenses/LICENSE-libjpeg-turbo.md
+          cp "$libs/libjpeg-turbo-3.2.0/README.ijg" libre-panel-rust/licenses/README-libjpeg.ijg
+          cp "$libs/libwebp-1.6.0/COPYING" libre-panel-rust/licenses/COPYING-libwebp.txt
+          # (the Rust crates the programs are built from, with their licences)
+          python packaging/rust_licenses.py --target x86_64-pc-windows-msvc \
+            -o libre-panel-rust/licenses/THIRD-PARTY-RUST.txt
+          cd libre-panel-rust
+          export LIBRE_PANEL_HOME="$RUNNER_TEMP/try-home"
+          env -u LP_LIBJPEG -u LP_LIBWEBP -u LP_LIBWEBPDEMUX -u LP_LIBWEBPMUX ./libre-panel.exe render --demo \
+            --theme lumen --output "$RUNNER_TEMP/try-lumen.png"
+          env -u LP_LIBJPEG -u LP_LIBWEBP -u LP_LIBWEBPDEMUX -u LP_LIBWEBPMUX ./libre-panel.exe render \
+            --theme terra --output "$RUNNER_TEMP/try-terra.png"
+          python -c "import sys; from PIL import Image
+          for name in sys.argv[1:]:
+              frame = Image.open(name); frame.load()
+              assert frame.mode == 'RGB' and len(frame.getcolors(1 << 24)) > 500, name
+              print(name, frame.size)" "$RUNNER_TEMP/try-lumen.png" "$RUNNER_TEMP/try-terra.png"
+      # (what Explorer, Windows Security and an antivirus program read of each program: its
+      # version resource, rust/winres.rs, as the downloads' programs have theirs)
+      - name: The programs say who made them (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          foreach ($exe in "libre-panel.exe", "LibrePanel.exe", "libre-panel-window.exe", "libre-panel-tray.exe") {
+            $info = (Get-Item "libre-panel-rust/$exe").VersionInfo
+            if ($info.CompanyName -ne "Libre Panel contributors" -or $info.ProductVersion -ne $version) {
+              throw "$exe says nothing of itself: $($info | Format-List | Out-String)"
+            }
+            "{0}: {1}, {2}, {3}" -f $exe, $info.FileDescription, $info.CompanyName, $info.ProductVersion
+          }
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: libre-panel-rust-app
+          path: libre-panel-rust
+          retention-days: 7
+      # (where the key was missed, once every step above is done with the programs)
+      - name: Only the dependencies kept for the runs after
+        if: ${{ !inputs.fresh && steps.rust-cache.outputs.cache-hit != 'true' }}
+        shell: bash
+        run: |
+          python tools/ci_deps.py rust
+          du -sh rust/target ~/.cargo/registry/index ~/.cargo/registry/cache || true
+      - name: The dependencies kept for the runs after
+        if: ${{ !inputs.fresh && steps.rust-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            rust/target/
+          key: ${{ steps.rust-key.outputs.key }}-${{ hashFiles('rust/Cargo.lock') }}
+
+  rust-windows:
+    # rust-linux's steps (the alias of its anchor &rust-build) on Windows: what waits for
+    # Windows' programs (rust-compare-windows, try) waits for this job alone
+    name: rust (windows-latest)
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 45
+    runs-on: windows-latest
+    steps: *rust-build
+
+  rust-compare-linux:
+    # The programs the job rust-linux built compared, in parts side by side: the crates'
+    # answers against their snapshots (tests/golden: the app's answers as last recorded) and
+    # against Pillow and Python's library, the running app, its plugins and its server, and
+    # the app's pages in a real browser. What an earlier part costs no longer holds a later one
+    # back. A job for each system (the same steps: the anchor &rust-compare here, its alias in
+    # rust-compare-windows), each needing its own system's build: a part begins as soon as its
+    # programs are there, and a system whose build failed skips its own parts alone, so that
+    # one push still shows the other system's.
+    name: rust-compare (ubuntu-latest, ${{ matrix.part }})
+    needs: [changes, rust-linux]
+    if: ${{ !inputs.quick && needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [crates-1, crates-2, crates-3, app-1, app-2, browser-1, browser-2]
+    runs-on: ubuntu-latest
+    steps: &rust-compare
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # (what the programs load as they run: GTK, WebKitGTK, AppIndicator, and libx264 for the
+      # engine; Xvfb and stalonetray for the tests that show the window and the tray icon;
+      # FriBiDi, which Pillow's libraqm and lp-check load from the system, and fonts of every
+      # kind the text comparisons draw with (tests/test_rust_text.py: OpenType, a collection,
+      # Type 1, CJK, Thai, Devanagari, colour emoji), so that none of them is skipped here)
+      - name: GTK, WebKitGTK, AppIndicator, libx264, FriBiDi and fonts (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-1 xvfb stalonetray libx264-dev libfribidi0 fonts-dejavu-core \
+            fonts-freefont-ttf fonts-tlwg-loma-otf fonts-unifont fonts-noto-color-emoji \
+            fonts-wqy-zenhei fonts-inter fonts-ipafont-gothic xfonts-scalable
+      # (the Pillow they are compared with: docs/RUST.md; a new one changes nothing unseen)
+      # (pyusb, in dev, for the simulated TURZX panel of tests/test_rust_app.py, which speaks
+      # its errors)
+      - run: pip install -e ".[dev]" pillow==13.0.0
+      - name: What Pillow draws letters with (Linux)
+        if: runner.os == 'Linux'
+        run: python -c "from PIL import features as f; print('Pillow has libraqm', f.version('raqm'), 'HarfBuzz', f.version('harfbuzz'), 'FriBiDi', f.version('fribidi'))"
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust-programs-${{ runner.os }}
+      # where the job rust-* had them: the programs in rust/target/release, where the tests look
+      # for lp-check and the app; Linux's engine in engine/target/release (LIBRE_PANEL_ENGINE);
+      # on Windows libjpeg-turbo and libwebp for the comparisons, as Pillow's wheel has them,
+      # and the FreeType libre-panel.exe draws its letters with
+      - name: The programs the job rust-* built
+        shell: bash
+        run: |
+          tar -xf rust-programs.tar && rm rust-programs.tar
+          ls -l rust/target/release
+          if [ "$RUNNER_OS" = Windows ]; then
+            mv win-libs "$RUNNER_TEMP/libs"
+            libs="$RUNNER_TEMP/libs"
+            # (the FreeType the download carries, beside the programs as there: a runner is an
+            # administrator, and with those rights the app takes a library only from its own
+            # folder, Windows' or one only administrators may change, never from a folder of
+            # the PATH that others may write, where some other program's FreeType would do)
+            cp "$libs/freetype/Release/freetype.dll" rust/target/release/
+            # (libwebp's DLLs find each other, and libsharpyuv, on the PATH)
+            cygpath -w "$libs/webp/Release" >> "$GITHUB_PATH"
+            echo "LP_LIBJPEG=$(cygpath -w "$libs/jpeg/Release/jpeg62.dll")" >> "$GITHUB_ENV"
+            echo "LP_LIBWEBP=$(cygpath -w "$libs/webp/Release/libwebp.dll")" >> "$GITHUB_ENV"
+            echo "LP_LIBWEBPDEMUX=$(cygpath -w "$libs/webp/Release/libwebpdemux.dll")" >> "$GITHUB_ENV"
+            echo "LP_LIBWEBPMUX=$(cygpath -w "$libs/webp/Release/libwebpmux.dll")" >> "$GITHUB_ENV"
+          else
+            echo "LIBRE_PANEL_ENGINE=$PWD/engine/target/release/libre-panel-engine" >> "$GITHUB_ENV"
+          fi
+      # (the FFmpeg the downloads carry, as the other jobs fetch it, for the videos' comparisons:
+      # both read the same video with the same ffmpeg)
+      - name: The downloads a run before kept
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: ffmpeg for the video comparisons
+        shell: bash
+        run: |
+          python packaging/fetch_tools.py "$RUNNER_TEMP/tools" --cache "$RUNNER_TEMP/tools-cache"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cygpath -w "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          else
+            echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+      # the engine the job `engine` built (on Windows; Linux's came with the programs), for the
+      # cost of a frame through it below: there by then, else that measurement is left out
+      - uses: actions/download-artifact@v4
+        if: ${{ runner.os == 'Windows' && matrix.part == 'app-1' }}
+        continue-on-error: true
+        with:
+          name: engine-windows
+          path: ${{ runner.temp }}/engine
+      # The running app in two parts of about the same time (Linux, as they took: the frames'
+      # cost 2.1 min with the server's snapshots 2.6, the running app and its plugins 5.7):
+      # app-1 what drawing a frame costs here (no panel: the frames go nowhere), apart from the
+      # running app's comparisons, so that a failing one does not hide it: with this computer's
+      # readings, then with the app's demo readings (the weather and its symbol, readings that
+      # jump); then the whole way to a panel: the demo readings' frames through the engine into
+      # the simulated 12.3" (fake_panel.py), the app's process and the engine's measured
+      - name: What drawing a frame costs (Lumen on a virtual 12.3", 25 fps)
+        if: matrix.part == 'app-1'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            export LP_LIBFREETYPE="$(cygpath -w "$RUNNER_TEMP/libs/freetype/Release/freetype.dll")"
+            app=rust/target/release/libre-panel.exe
+            # (in "tools" beside the app, as the downloads have it: the app takes an engine
+            # LIBRE_PANEL_ENGINE names only from a folder others cannot change, which the
+            # runner's temporary one is not)
+            engine=rust/target/release/tools/libre-panel-engine.exe
+            if [ -f "$RUNNER_TEMP/engine/libre-panel-engine.exe" ]; then
+              mkdir -p rust/target/release/tools
+              cp "$RUNNER_TEMP/engine/libre-panel-engine.exe" "$engine"
+            fi
+          else
+            app=rust/target/release/libre-panel
+            engine="$LIBRE_PANEL_ENGINE"
+          fi
+          python tests/frame_load.py --app "$app" --seconds 30
+          python tests/frame_load.py --app "$app" --seconds 30 --demo
+          if [ -f "$engine" ]; then
+            python tests/frame_load.py --app "$app" --engine "$engine" --seconds 30 --demo
+          else
+            echo "no engine here: the frames through it are not measured"
+          fi
+          # (the comparisons after this find no engine beside the app, as before)
+          if [ "$RUNNER_OS" = Windows ]; then rm -rf rust/target/release/tools; fi
+      # the crates' answers against their snapshots (tests/golden: the app's answers as last
+      # recorded, as digests, and what the cases were made of) and against Pillow and Python's
+      # library, in three parts of about the same time:
+      # the drawing's (two thirds of it all) in two by the tests' names, one "-k" the other's
+      # "not", so that a new test is in one of them; the other crates' in the third. (The
+      # download cards' two tests, a minute on Windows, went to the first: the second took
+      # 8.1 minutes there, the first and the third 6.6.)
+      - name: The crates compared (1 of 3)
+        if: matrix.part == 'crates-1'
+        env:
+          LP_GOLDEN_OUT: ${{ runner.temp }}/golden  # (the answers, as golden.py keeps them)
+          LP_GOLDEN: ${{ inputs.answers && 'record' || '' }}
+        run: python -u -X faulthandler -m pytest -v -rfE --durations=20 tests/test_rust_render.py -k "fan or moving or countdown or download_cards"
+      - name: The crates compared (2 of 3)
+        if: matrix.part == 'crates-2'
+        env:
+          LP_GOLDEN_OUT: ${{ runner.temp }}/golden
+          LP_GOLDEN: ${{ inputs.answers && 'record' || '' }}
+        run: python -u -X faulthandler -m pytest -v -rfE --durations=20 tests/test_rust_render.py -k "not (fan or moving or countdown or download_cards)"
+      - name: The crates compared (3 of 3)
+        if: matrix.part == 'crates-3'
+        env:
+          LP_GOLDEN_OUT: ${{ runner.temp }}/golden
+          LP_GOLDEN: ${{ inputs.answers && 'record' || '' }}
+        run: python -u -X faulthandler -m pytest -v -rfE --durations=20 tests/test_rust_py.py tests/test_rust_pixels.py tests/test_rust_decode.py tests/test_rust_text.py tests/test_rust_theme.py tests/test_rust_modules.py tests/test_rust_toasts.py tests/test_rust_transitions.py tests/test_rust_field.py tests/test_rust_morph.py tests/test_rust_alarm.py tests/test_rust_boot.py tests/test_rust_video.py tests/test_rust_devices.py tests/test_rust_serial_drivers.py tests/test_rust_usb_drivers.py tests/test_rust_config.py tests/test_rust_sensors.py tests/test_rust_services.py tests/test_branding.py tests/test_design_tool.py tests/test_compare_reference.py
+      # (and what asks the program from outside: the community's shared themes, which
+      # tools/community_theme.py checks with `libre-panel share`, and the check of the programs
+      # a download carries, packaging/check_tools.py, with `libre-panel tools`)
+      - name: The running app and its plugins
+        if: matrix.part == 'app-2'
+        env:
+          LP_GOLDEN_OUT: ${{ runner.temp }}/golden
+          LP_GOLDEN: ${{ inputs.answers && 'record' || '' }}
+          # (their cases as they were made, of what the Python app told then: tests/golden/given,
+          # given/win32)
+        run: python -u -X faulthandler -m pytest -v -rfE --durations=20 tests/test_rust_app.py tests/test_rust_plugins.py tests/test_community_theme.py tests/test_check_tools.py
+      - name: The stacks of a comparison that hung
+        if: failure()
+        shell: bash
+        run: cat "$RUNNER_TEMP/hang-traceback.txt" 2>/dev/null || true
+      # (app-1, after the frames' cost) the app's server against its snapshots, request by
+      # request (what it answered as last recorded: tests/golden/given/test_rust_server/,
+      # tests/server_tape.py), and the running app with a simulated panel (on Windows not yet:
+      # its paths and programs are told apart)
+      - name: The app's server against its snapshots (Linux)
+        if: ${{ runner.os == 'Linux' && !cancelled() && matrix.part == 'app-1' }}
+        env:
+          LP_GOLDEN_OUT: ${{ runner.temp }}/golden
+          # (not with "answers": the server's tape is kept in the repository, not in the run's
+          # files, and recorded only where the change is made)
+        run: python -m pytest -q -rfE --durations=20 tests/test_rust_server.py tests/test_rust_wayland.py
+      # the app's pages in a real browser on the Rust app's server: what one of them cannot do
+      # here is skipped, each with its reason; and the README's pictures and clips, which the
+      # program and lp-check draw and run (tools/readme_media.py). (The website's own tests:
+      # the job site.)
+      - name: Playwright and Chromium (Linux)
+        if: startsWith(matrix.part, 'browser')
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+      - name: The app in a browser, on the Rust app's server (Linux, 1 of 2)
+        if: matrix.part == 'browser-1'
+        run: python -m pytest -q -rs --durations=20 tests/test_app_browser.py
+      - name: The app in a browser, on the Rust app's server (Linux, 2 of 2)
+        if: matrix.part == 'browser-2'
+        run: python -m pytest -q -rs --durations=20 tests/test_app_ux_*.py tests/test_sequence_browser.py tests/test_panel_files_browser.py tests/test_readme_media.py
+      # lp-check's answers to the comparisons that passed, as tests/golden keeps them (the job
+      # golden joins the parts' into one file of the run for each system)
+      - name: The comparisons' answers
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-part-${{ runner.os }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/golden
+          if-no-files-found: ignore
+          retention-days: 1
+
+  rust-compare-windows:
+    # rust-compare-linux's steps (the alias of its anchor &rust-compare) with Windows' programs,
+    # without the browser's parts (on Linux alone)
+    name: rust-compare (windows-latest, ${{ matrix.part }})
+    needs: [changes, rust-windows]
+    if: ${{ !inputs.quick && needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [crates-1, crates-2, crates-3, app-1, app-2]
+    runs-on: windows-latest
+    steps: *rust-compare
+
+  golden:
+    # lp-check's answers to the comparisons that passed, as tests/golden keeps them: the
+    # snapshots as this commit answers (tests/golden.py). The parts of the jobs rust-compare-*
+    # wrote them each for the tests it ran (the drawing's file in two halves): joined here,
+    # test by test, into golden-Linux and golden-Windows, as one job wrote them before (and as
+    # "answers", by hand, takes them: `python tests/golden.py take`), wherever one system's
+    # parts ran
+    needs: [rust-compare-linux, rust-compare-windows]
+    if: ${{ !cancelled() && (needs.rust-compare-linux.result != 'skipped' || needs.rust-compare-windows.result != 'skipped') }}
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true  # (none: every part failed before it had answers)
+        with:
+          pattern: golden-part-*
+          path: parts
+      - name: The parts' answers joined
+        run: |
+          python3 - <<'JOIN'
+          import json
+          from pathlib import Path
+          for system in ("Linux", "Windows"):
+              joined = {}
+              for part in sorted(Path("parts").glob(f"golden-part-{system}-*")):
+                  for file in sorted(part.rglob("*.json")):
+                      tests = json.loads(file.read_text(encoding="utf-8"))
+                      joined.setdefault(file.relative_to(part), {}).update(tests)
+              for name, tests in joined.items():
+                  out = Path("golden", system, name)
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  text = json.dumps(dict(sorted(tests.items())), indent=0, ensure_ascii=False)
+                  out.write_text(text + "\n", encoding="utf-8")
+              print(system, len(joined), "files")
+          JOIN
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden-Linux
+          path: golden/Linux
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: golden-Windows
+          path: golden/Windows
+          if-no-files-found: ignore
+
+  try:
+    # Libre Panel in Rust to try on a PC with a panel: libre-panel.exe and what it loads (the
+    # job `rust-windows`), with the engine that sends a TURZX panel its video (the job `engine`) and
+    # the sensor service (the job `sensor-host`) in "sensors", as the downloads carry it; and
+    # its setup, made with the downloads' Inno Setup script and tried as release.yml tries
+    # theirs (install for all users with every box, run, uninstall)
+    needs: [engine, rust-windows, sensor-host, plugin-host]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # (the plugin host's check gives the app a plugin of the plugins' interface:
+      # packaging/check_plugin_host.py imports it)
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          name: libre-panel-rust-app
+          path: libre-panel-rust
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-windows
+          path: libre-panel-rust/tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: sensors-windows
+          path: libre-panel-rust/sensors
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-host-windows
+          path: libre-panel-rust/plugin-host
+      - name: What the folder holds
+        shell: bash
+        run: |
+          find libre-panel-rust -maxdepth 2 | sort | head -80
+          test -f libre-panel-rust/LibrePanel.exe
+          test -f libre-panel-rust/tools/libre-panel-engine.exe
+          test -f libre-panel-rust/tools/ffmpeg.exe
+          test -f libre-panel-rust/sensors/libre-panel-sensors.exe
+          test -d libre-panel-rust/sensors/lhm
+          test -f libre-panel-rust/plugin-host/libre-panel-plugins.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libre-panel-rust-windows
+          path: libre-panel-rust
+          retention-days: 30
+      - name: What a frame costs on Windows (Lumen on a simulated 12.3", 25 fps; large blocks kept, then not)
+        shell: bash
+        run: |
+          # (the simulated panel reads the TURZX packets as the drivers write them: pycryptodome)
+          pip install pyusb pycryptodome
+          python tests/frame_load.py --app libre-panel-rust/libre-panel.exe \
+            --engine libre-panel-rust/tools/libre-panel-engine.exe --env LP_HEAP_KEEP=0
+          # LibrePanel.exe, the program the start menu and the start at login run, as the
+          # background app: the same frames at the same cost (it keeps its large blocks too),
+          # then with light mode at once (the app's own gone after four seconds, the heaps'
+          # free memory back every two): what giving memory back costs the frames
+          python tests/frame_load.py --app libre-panel-rust/LibrePanel.exe --background \
+            --engine libre-panel-rust/tools/libre-panel-engine.exe --seconds 30 \
+            --env LP_LIGHT_S=4,2
+      - name: Its setup
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $numeric = python -c "import re, sys; v = sys.argv[1]; n = re.findall(r'\d+', v)[:4 if re.fullmatch(r'[\d.]+', v) else 3]; print('.'.join((n + ['0'] * 4)[:4]))" $version
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Copy-Item LICENSE, README.md, NOTICE.md libre-panel-rust/
+          Remove-Item libre-panel-rust/README.txt  # (the try folder's: not for the setup)
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$version" "/DNumericVersion=$numeric" "/DSourceDir=..\..\libre-panel-rust" "/DOutputDir=..\..\dist" packaging\windows\libre-panel.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: The app runs plugins through its plugin host
+        shell: bash
+        run: python packaging/check_plugin_host.py --app libre-panel-rust/libre-panel.exe
+      - name: Test the setup (install, run, uninstall)
+        shell: pwsh
+        run: python packaging/windows/test_installer.py --rust "dist/libre-panel-$env:VERSION-windows-x64-setup.exe"
+      - name: Its portable zip
+        # as release.yml makes the downloads' (the settings in "data" beside the program:
+        # config.portable_dir), from the folder the setup was made of
+        shell: pwsh
+        run: |
+          Copy-Item packaging/windows/portable.txt libre-panel-rust/
+          7z a "dist/libre-panel-$env:VERSION-windows-x64-portable.zip" ./libre-panel-rust/*
+      - name: The wheel for pip and pipx (Windows)
+        # the Python package's wheel with the programs and their DLLs, the engine, PresentMon
+        # and PawnIO's installer in "tools" (not ffmpeg: the system's, as before) and the sensor
+        # service in "sensors", as the downloads lay them out (packaging/platform_wheel.py);
+        # installed as pipx installs it and tried with nothing in the environment to help it
+        shell: bash
+        run: |
+          pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/pure"
+          programs="$RUNNER_TEMP/programs"
+          mkdir -p "$programs/tools"
+          cp libre-panel-rust/*.exe libre-panel-rust/*.dll "$programs/"
+          cp -r libre-panel-rust/sensors "$programs/sensors"
+          find libre-panel-rust/tools -maxdepth 1 -type f ! -iname "ffmpeg*" -exec cp {} "$programs/tools/" \;
+          cp -r libre-panel-rust/tools/licenses "$programs/tools/licenses"
+          python packaging/platform_wheel.py "$RUNNER_TEMP"/pure/*.whl --programs "$programs" \
+            --licenses libre-panel-rust/licenses --platform win_amd64 -o dist \
+            --zones libre-panel-rust/share/libre-panel/tzdata
+          ls -l dist/*.whl
+          python -m venv "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/Scripts/pip" install -q dist/libre_panel-*-win_amd64.whl
+          test -f "$RUNNER_TEMP/installed/share/libre-panel/tzdata/zoneinfo/Europe/Istanbul"
+          app="$RUNNER_TEMP/installed/Scripts/libre-panel.exe"
+          home="$RUNNER_TEMP/wheel-home"
+          env -u LP_LIBJPEG -u LP_LIBWEBP -u LP_LIBWEBPDEMUX -u LP_LIBWEBPMUX -u LP_LIBFREETYPE \
+            -u LP_LIBHARFBUZZ -u LIBRE_PANEL_DATA -u LIBRE_PANEL_ENGINE LIBRE_PANEL_HOME="$home" \
+            "$app" render --demo --theme lumen --output "$home/frame.png"
+          python -c "from PIL import Image; f = Image.open(r'$home/frame.png'); assert f.size == (1920, 480), f.size"
+          "$app" version
+          # (doctor's own verdict is no matter here: without a panel it says a check failed)
+          LIBRE_PANEL_HOME="$home" "$app" doctor > "$home/doctor.txt" || true
+          grep "engine here" "$home/doctor.txt"
+          test -f "$RUNNER_TEMP/installed/libre-panel/sensors/libre-panel-sensors.exe"
+          python packaging/check_plugin_host.py --app "$app"
+          # (as pipx without symbolic links: the command copied into a folder of its own)
+          mkdir -p "$RUNNER_TEMP/copied" && cp "$app" "$RUNNER_TEMP/copied/"
+          "$RUNNER_TEMP/copied/libre-panel.exe" version | grep "^libre-panel $VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libre-panel-rust-setup
+          path: |
+            dist/*-setup.exe
+            dist/*-portable.zip
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-windows
+          path: dist/*.whl
+          retention-days: 30
+
+  appimage:
+    # Libre Panel in Rust as the Linux download: an AppImage of the programs (built on the
+    # oldest Ubuntu offered, as release.yml builds its AppImage: it takes glibc from the system
+    # it runs on), with the libraries of C that draw as Pillow draws (Pillow's own, from its
+    # wheel), ffmpeg and the engine in "tools", and the app's files; tried as release.yml tries
+    # its AppImage (packaging/linux/test_appimage.sh, RUST=1: started as autostart starts it,
+    # with and without a tray, its programs, glibc, autostart, the udev rule, system-setup)
+    needs: [plugin-host]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: GTK, WebKitGTK, AppIndicator, libx264, Xvfb and a tray
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-1 libx264-dev xvfb stalonetray
+      # (the Pillow whose FreeType, HarfBuzz, libjpeg and libwebp go into the AppImage, the
+      # archive and the wheel below: the one the comparisons draw and read with, so that a
+      # release ships the libraries the tests saw, not those of whichever Pillow is newest
+      # on its day)
+      - run: pip install -e . pillow==13.0.0
+      - name: The programs and the engine
+        run: |
+          cargo build --release --manifest-path rust/Cargo.toml -p libre-panel -p libre-panel-desktop
+          (cd engine && X264_STATIC=1 cargo build --release)
+      - name: The downloads a run before kept
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/tools-cache
+          key: tools-${{ runner.os }}-${{ hashFiles('packaging/fetch_tools.py') }}
+      - name: ffmpeg and the engine, as the release puts them into "tools"
+        run: |
+          python packaging/fetch_tools.py "$RUNNER_TEMP/tools" --cache "$RUNNER_TEMP/tools-cache"
+          package="libx264-dev $(dpkg-query -W -f='${Version}' libx264-dev)"
+          python packaging/add_engine.py "$RUNNER_TEMP/tools" engine/target/release/libre-panel-engine \
+            --x264 "from $package" \
+            --x264-source "x264: https://code.videolan.org/videolan/x264 (the commit its version names)" \
+            --x264-source "Ubuntu's source package: https://launchpad.net/ubuntu/+source/x264 (apt-get source x264)"
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-host-linux
+          path: dist/libre-panel-rust/plugin-host
+      - name: The folder of the AppImage
+        run: |
+          app=dist/libre-panel-rust
+          mkdir -p "$app/share/libre-panel" "$app/licenses" "$app/lib"
+          cp rust/target/release/libre-panel rust/target/release/libre-panel-window \
+            rust/target/release/libre-panel-tray "$app/"
+          cp -r data/. "$app/share/libre-panel/"
+          cp -r "$RUNNER_TEMP/tools" "$app/tools"
+          chmod +x "$app/plugin-host/libre-panel-plugins"
+          # (Pillow's own FreeType, HarfBuzz, libjpeg and libwebp with what they need, as its
+          # wheel carries them, and its licence, which names theirs)
+          python - "$app" <<'PILLOW'
+          import shutil, sys
+          from importlib.metadata import distribution
+          from pathlib import Path
+          app = Path(sys.argv[1])
+          pillow = distribution("pillow")
+          libs = Path(pillow.locate_file("pillow.libs"))
+          for library in sorted(libs.iterdir()):
+              shutil.copy2(library, app / "lib" / library.name)
+          licence = next(f for f in pillow.files if f.name.startswith("LICENSE"))
+          shutil.copyfile(pillow.locate_file(licence), app / "licenses" / "LICENSE-Pillow.txt")
+          print(sorted(p.name for p in (app / "lib").iterdir()))
+          PILLOW
+          test -n "$(ls "$app"/lib/libfreetype*)" && test -n "$(ls "$app"/lib/libjpeg*)"
+          cp LICENSE "$app/licenses/LICENSE-libre-panel.txt"
+          cp NOTICE.md "$app/licenses/"
+          python packaging/rust_licenses.py --target x86_64-unknown-linux-gnu \
+            -o "$app/licenses/THIRD-PARTY-RUST.txt"
+          version=$(python -c "import libre_panel; print(libre_panel.__version__)")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: The AppImage
+        run: |
+          SOURCE="$PWD/dist/libre-panel-rust" \
+            packaging/linux/build_appimage.sh "$VERSION" "dist/Libre_Panel-$VERSION-rust-x86_64.AppImage"
+      - name: Test the AppImage (headless and on an X11 tray)
+        run: RUST=1 packaging/linux/test_appimage.sh "dist/Libre_Panel-$VERSION-rust-x86_64.AppImage"
+      - name: The Linux archive
+        # the AppImage's folder as it is, started by the AppImage's own script (libre-panel.sh;
+        # the program names Pillow's libraries in lib to itself); tried from where it is unpacked
+        run: |
+          mv dist/libre-panel-rust dist/libre-panel
+          cp packaging/linux/AppRun dist/libre-panel/libre-panel.sh
+          chmod +x dist/libre-panel/libre-panel.sh
+          cp LICENSE README.md NOTICE.md dist/libre-panel/
+          tar -C dist -czf "dist/libre-panel-$VERSION-linux-x64.tar.gz" libre-panel
+          tried="$RUNNER_TEMP/archive"
+          mkdir -p "$tried" && tar -C "$tried" -xzf "dist/libre-panel-$VERSION-linux-x64.tar.gz"
+          LIBRE_PANEL_HOME="$tried/home" "$tried/libre-panel/libre-panel.sh" render --demo \
+            --theme lumen --output "$tried/frame.png"
+          python -c "from PIL import Image; f = Image.open('$tried/frame.png'); assert f.size == (1920, 480), f.size"
+          "$tried/libre-panel/libre-panel.sh" version
+          python packaging/check_plugin_host.py --app "$tried/libre-panel/libre-panel.sh"
+      - name: The wheel for pip and pipx (Linux)
+        # the Python package's wheel (the plugin host's package, Libre Panel's files) with the
+        # programs, the engine in "tools" with its licences (not ffmpeg: the system's, as
+        # before) and Pillow's libraries, as the AppImage carries them: pip and pipx install the
+        # Rust app (packaging/platform_wheel.py); installed as pipx installs it, into an
+        # environment of its own, and tried with nothing in the environment to help it
+        run: |
+          pip install build
+          python -m build --wheel --outdir "$RUNNER_TEMP/pure"
+          programs="$RUNNER_TEMP/programs"
+          mkdir -p "$programs/tools"
+          cp rust/target/release/libre-panel rust/target/release/libre-panel-window \
+            rust/target/release/libre-panel-tray "$programs/"
+          find "$RUNNER_TEMP/tools" -maxdepth 1 -type f ! -name "ffmpeg*" -exec cp {} "$programs/tools/" \;
+          cp -r "$RUNNER_TEMP/tools/licenses" "$programs/tools/licenses"
+          python packaging/platform_wheel.py "$RUNNER_TEMP"/pure/*.whl --programs "$programs" \
+            --libraries dist/libre-panel/lib --licenses dist/libre-panel/licenses -o dist
+          ls -l dist/*.whl
+          python -m venv "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/bin/pip" install -q dist/libre_panel-*-manylinux_*.whl
+          app="$RUNNER_TEMP/installed/bin/libre-panel"
+          home="$RUNNER_TEMP/wheel-home"
+          env -u LP_LIBJPEG -u LP_LIBWEBP -u LP_LIBWEBPDEMUX -u LP_LIBWEBPMUX -u LP_LIBFREETYPE \
+            -u LP_LIBHARFBUZZ -u LIBRE_PANEL_DATA -u LIBRE_PANEL_ENGINE LIBRE_PANEL_HOME="$home" \
+            "$app" render --demo --theme lumen --output "$home/frame.png"
+          python -c "from PIL import Image; f = Image.open('$home/frame.png'); assert f.size == (1920, 480), f.size"
+          "$app" version
+          # (doctor's own verdict is no matter here: without a panel it says a check failed)
+          LIBRE_PANEL_HOME="$home" "$app" doctor > "$home/doctor.txt" || true
+          grep "engine here" "$home/doctor.txt"
+          python packaging/check_plugin_host.py --app "$app"
+          # (as pipx links it: the app finds its files from where the link leads)
+          mkdir -p "$RUNNER_TEMP/linked" && ln -s "$app" "$RUNNER_TEMP/linked/libre-panel"
+          LIBRE_PANEL_HOME="$home" "$RUNNER_TEMP/linked/libre-panel" render --demo --theme arena \
+            --output "$home/linked.png"
+          LIBRE_PANEL_HOME="$home" "$RUNNER_TEMP/linked/libre-panel" doctor > "$home/linked.txt" || true
+          grep "engine here" "$home/linked.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libre-panel-rust-appimage
+          path: |
+            dist/*.AppImage
+            dist/*.tar.gz
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-linux
+          path: dist/*.whl
+          retention-days: 30
+
+  sensor-host:
+    # The sensor service as a .NET program of its own (sensorhost/, C#; docs/ROADMAP.md): built
+    # against LibreHardwareMonitor's libraries as the release fetches them, its own look at the
+    # hardware (--check), and the tests of it (tests/test_sensor_service_program.py): on the real
+    # pipe, held to what the Python service it replaced answered (its answers, rights and
+    # limits), as a Windows service too.
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 30
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: LibreHardwareMonitor's libraries
+        run: python packaging/windows/fetch_lhm.py
+      - name: Build the sensor service
+        shell: bash
+        run: |
+          dotnet --version
+          version=$(python -c "import libre_panel; print(libre_panel.__version__)")
+          numeric=$(python -c "import re, sys; v = sys.argv[1]; n = re.findall(r'\d+', v)[:4 if re.fullmatch(r'[\d.]+', v) else 3]; print('.'.join((n + ['0'] * 4)[:4]))" "$version")
+          # (the .NET Framework's reference assemblies from NuGet as sensorhost/packages.lock.json pins them)
+          dotnet build sensorhost -c Release -p:RestoreLockedMode=true -p:InformationalVersion="$version" -p:FileVersion="$numeric"
+          ls -la sensorhost/bin/Release sensorhost/bin/Release/lhm
+          echo "LIBRE_PANEL_SENSOR_HOST=$(cygpath -w "$PWD/sensorhost/bin/Release/libre-panel-sensors.exe")" >> "$GITHUB_ENV"
+      - name: It says who made it
+        # its version resource, as the other programs of the downloads have theirs
+        shell: pwsh
+        run: |
+          $info = (Get-Item "sensorhost/bin/Release/libre-panel-sensors.exe").VersionInfo
+          $version = python -c "import libre_panel; print(libre_panel.__version__)"
+          if ($info.CompanyName -ne "Libre Panel contributors" -or $info.ProductVersion -ne $version) {
+            throw "libre-panel-sensors.exe says nothing of itself: $($info | Format-List | Out-String)"
+          }
+          "{0}, {1}, {2}" -f $info.FileDescription, $info.CompanyName, $info.ProductVersion
+      - name: Its look at the hardware
+        shell: bash
+        run: sensorhost/bin/Release/libre-panel-sensors.exe --check
+      - name: The tests of it
+        run: pytest -q -rsP tests/test_sensor_service_program.py
+      - name: Its log
+        if: always()
+        shell: bash
+        run: cat sensorhost/bin/Release/logs/service.log 2>/dev/null || true
+      # (for the job `try`: the folder the downloads carry as "sensors", without its log)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sensors-windows
+          path: |
+            sensorhost/bin/Release
+            !sensorhost/bin/Release/logs/**
+          retention-days: 7
+
+  plugin-host:
+    # The plugin host (src/libre_panel/plugin_host.py): the Python process the Rust app starts
+    # when plugins are installed, which loads them and runs their sensors, services and themes
+    # for it. Built as the downloads carry it in "plugin-host" beside the app (on Windows with
+    # PyInstaller's loader compiled here, as release.yml did for the Python programs), and tried
+    # on a plugin of its own (packaging/check_plugin_host.py).
+    needs: changes
+    if: ${{ needs.changes.outputs.build != 'false' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: ubuntu-22.04
+            name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: PyInstaller, on Windows its loader compiled here
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            PYINSTALLER_COMPILE_BOOTLOADER=1 pip install --no-binary pyinstaller pyinstaller
+            version=$(python -c "from importlib.metadata import version; print(version('pyinstaller'))")
+            pip download "pyinstaller==$version" --only-binary :all: --no-deps -d shipped-pyinstaller
+            python packaging/windows/own_loader.py shipped-pyinstaller/*.whl
+          else
+            pip install pyinstaller
+          fi
+      - name: The plugin host
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --clean packaging/pyinstaller/libre-panel-plugins.spec
+          ls dist/plugin-host | head -20
+      - name: It runs a plugin
+        shell: bash
+        run: |
+          exe=dist/plugin-host/libre-panel-plugins
+          [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"
+          # (Libre Panel's files beside its folder, as the downloads have them)
+          mkdir -p dist/share && cp -r data dist/share/libre-panel
+          # (from elsewhere, so that the checkout's sources are not what it imports)
+          cd "$RUNNER_TEMP" && python "$GITHUB_WORKSPACE/packaging/check_plugin_host.py" "$GITHUB_WORKSPACE/$exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-host-${{ matrix.name }}
+          path: dist/plugin-host
+          retention-days: 7

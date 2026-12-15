@@ -1,0 +1,11 @@
+{
+"rights": [
+{"platform": "linux", "available": true, "offers": [{"id": "usb", "needed": false, "modules": [], "opt_in": false}, {"id": "fans", "needed": true, "modules": ["nct6775"], "opt_in": false}, {"id": "drives", "needed": false, "modules": ["drivetemp"], "opt_in": false}, {"id": "power", "needed": true, "modules": [], "opt_in": true}], "installed": [], "granted": false, "method": "", "command": "sudo PROGRAM system-setup --linux", "removal": "sudo PROGRAM system-setup --linux --remove"}
+],
+"setup": [
+[0, "- Install the rule that lets your user use the USB panels: /etc/udev/rules.d/60-libre-panel.rules\n- Load the driver for the fan and temperature chip of the mainboard (nct6775, the first that finds its chip) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Load the driver for the temperatures of SATA drives (drivetemp) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Let every user read the processor's energy counters, which the kernel keeps to root since 2020 because they leak what the processor computes: /etc/udev/rules.d/60-libre-panel-rapl.rules\n- Make udev read its rules again\n", ""],
+[0, "- Install the rule that lets your user use the USB panels: /etc/udev/rules.d/60-libre-panel.rules\n- Load the driver for the fan and temperature chip of the mainboard (nct6775, the first that finds its chip) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Load the driver for the temperatures of SATA drives (drivetemp) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Make udev read its rules again\n", ""],
+[0, "", "- Install the rule that lets your user use the USB panels: /etc/udev/rules.d/60-libre-panel.rules\n- Load the driver for the fan and temperature chip of the mainboard (nct6775, the first that finds its chip) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Load the driver for the temperatures of SATA drives (drivetemp) and keep it for every start: /etc/modules-load.d/libre-panel.conf\n- Make udev read its rules again\n"],
+[0, "Nothing to do: this computer is set up as asked.\n", ""]
+]
+}

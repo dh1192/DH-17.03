@@ -1,0 +1,15 @@
+{
+"steps": [
+[
+{"id": "auto", "changes": {}, "seconds": 240.0},
+{"id": "crf-18", "changes": {"video.crf": 18}, "seconds": 30.0},
+{"id": "ultrafast", "changes": {"video.preset": "ultrafast"}, "seconds": 20.0},
+{"id": "main", "changes": {"video.profile": "main"}, "seconds": 20.0},
+{"id": "high", "changes": {"video.profile": "high"}, "seconds": 20.0},
+{"id": "keyframe-2", "changes": {"video.keyframe_s": 2.0}, "seconds": 20.0},
+{"id": "fps-50", "changes": {"video.fps": 50, "video.device_fps": 60}, "seconds": 30.0},
+{"id": "fps-60", "changes": {"video.fps": 60, "video.device_fps": 70}, "seconds": 30.0},
+{"id": "flood", "changes": {"video.maxrate": "24M", "video.crf": 16}, "seconds": 30.0}
+]
+]
+}

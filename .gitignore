@@ -1,0 +1,77 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.spec
+!packaging/pyinstaller/libre-panel-plugins.spec
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# local runs
+.home/
+libre-panel-frame.png
+libre-panel-frame.png.tmp
+/preview.png
+libre-panel-doctor-*.txt
+
+# LibreHardwareMonitor's libraries, fetched from NuGet for the Windows build (never committed)
+packaging/windows/lhm-libs/
+
+# ffmpeg, PresentMon and PawnIO's installer, fetched for the downloads (never committed)
+packaging/bundled-tools/
+
+# the native engine, built with cargo in engine/ (never committed)
+engine/target/
+rust/target/
+
+# the sensor service's .NET program, built with dotnet in sensorhost/ (never committed)
+sensorhost/bin/
+sensorhost/obj/
+
+# DH 17.03 local release artifacts and personal state
+/target/
+/release/
+/DH_17.03_Release/
+/DH1703Release/
+/DH1703SourceBuild/
+*.exe
+*.dll
+*.pdb
+*.msi
+*.nupkg
+*.log
+.env
+.env.*
+**/auth.json
+**/credentials.json
+**/config.toml.local
+**/user-themes/
+**/private-themes/
+
+# DH local accounts, secrets and release backups (never commit)
+**/AI-Profiles/
+**/.codex/
+**/.claude/
+**/.gemini/
+**/.antigravity/
+**/.agy/
+**/.ssh/
+**/secrets/
+*.pem
+*.pfx
+*.p12
+*.key
+**/token.json
+**/tokens.json
+**/oauth_creds.json
+**/auth_tokens.json
+/DH_17.03_Source_GitHub*.zip
+/DH_17.03_Create_Setup*.zip
+/DH_17.03_Setup*
+/DH_17.03_GitHub_Ready/
+/DHAMBuild/

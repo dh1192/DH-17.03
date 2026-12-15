@@ -1,0 +1,458 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "DH Default",
+  "author": "Libre Panel contributors",
+  "license": "CC0-1.0",
+  "description": "Clean starter theme for 3.5\" panels in landscape (480x320): two lit rings, temperature, disk and network, a CPU history, and in the corner what plays (the weather when nothing does, the day while there is neither).",
+  "display": {
+    "model": "turing-3.5",
+    "orientation": "landscape",
+    "width": 480,
+    "height": 320
+  },
+  "palette": {
+    "bg": "#0A0E13",
+    "bg2": "#06090D",
+    "card": "#111822",
+    "card2": "#0C1219",
+    "edge": "#1C2633",
+    "text": "#E8EEF4",
+    "muted": "#93A1B2",
+    "dim": "#5F6E80",
+    "accent": "#2EE6D6",
+    "accent_deep": "#0F6B64",
+    "violet": "#A78BFA",
+    "violet_deep": "#5B3FB8",
+    "green": "#34D399",
+    "pink": "#F472B6",
+    "warn": "#F5C46B",
+    "crit": "#F87171",
+    "line": "#1F2A36",
+    "track": "#18212C",
+    "text2": "#C9D3DE",
+    "text3": "#93A1B2"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": null
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 450
+  },
+  "widgets": [
+    {
+      "type": "rect",
+      "id": "backdrop",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 320,
+      "color": "@bg2",
+      "color2": "@bg",
+      "locked": true
+    },
+    {
+      "type": "rect",
+      "id": "frame-rings",
+      "x": 16,
+      "y": 90,
+      "w": 272,
+      "h": 146,
+      "color": "@card",
+      "radius": 12,
+      "outline": "@edge",
+      "locked": true,
+      "needs": "switch.frames"
+    },
+    {
+      "type": "clock",
+      "id": "clock",
+      "x": 16,
+      "y": 8,
+      "format": "%H:%M",
+      "font_size": 44,
+      "color": "@text",
+      "font": "builtin:Barlow-SemiBold",
+      "glow": 0.25
+    },
+    {
+      "type": "clock",
+      "id": "date",
+      "x": 18,
+      "y": 60,
+      "format": "%A, %d %B",
+      "font_size": 16,
+      "color": "@muted",
+      "tabular": false,
+      "needs": "weather.temperature"
+    },
+    {
+      "type": "clock",
+      "id": "date-music",
+      "x": 18,
+      "y": 60,
+      "format": "%A, %d %B",
+      "font_size": 16,
+      "color": "@muted",
+      "tabular": false,
+      "needs": "!weather.temperature, media.title"
+    },
+    {
+      "type": "module",
+      "id": "corner",
+      "module": "cards",
+      "col": 3,
+      "row": 0,
+      "cols": 2,
+      "rows": 1,
+      "items": "playback\nforecast\ndate",
+      "card": "off",
+      "change": 0.6,
+      "hold": 2.0,
+      "forecast": "off"
+    },
+    {
+      "type": "gauge",
+      "id": "cpu-ring",
+      "x": 30,
+      "y": 97,
+      "w": 115,
+      "h": 115,
+      "sensor": "cpu.load",
+      "thickness": 11,
+      "color": "@accent",
+      "background": "#ffffff14",
+      "ticks": 0,
+      "glow": 0.5,
+      "glow_radius": 6,
+      "color_rules": [
+        {
+          "above": 90,
+          "color": "@crit"
+        }
+      ],
+      "finish": "lit",
+      "cap": "flat",
+      "smooth": true
+    },
+    {
+      "type": "metric",
+      "id": "cpu-value",
+      "x": 87,
+      "y": 138,
+      "sensor": "cpu.load",
+      "format": "{value:.0f}%",
+      "font_size": 28,
+      "color": "@text",
+      "align": "center",
+      "font": "builtin:Barlow-SemiBold",
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "icon",
+      "id": "cpu-icon",
+      "x": 79,
+      "y": 175,
+      "icon": "cpu",
+      "size": 17,
+      "color": "@accent",
+      "stroke": 2
+    },
+    {
+      "type": "text",
+      "id": "cpu-label",
+      "x": 87,
+      "y": 216,
+      "text": "CPU",
+      "font_size": 12,
+      "color": "@muted",
+      "align": "center",
+      "letter_spacing": 2.8
+    },
+    {
+      "type": "gauge",
+      "id": "ram-ring",
+      "x": 159,
+      "y": 97,
+      "w": 115,
+      "h": 115,
+      "sensor": "mem.load",
+      "thickness": 11,
+      "color": "@violet",
+      "background": "#ffffff14",
+      "ticks": 0,
+      "glow": 0.5,
+      "glow_radius": 6,
+      "color_rules": [
+        {
+          "above": 90,
+          "color": "@crit"
+        }
+      ],
+      "finish": "lit",
+      "cap": "flat",
+      "smooth": true
+    },
+    {
+      "type": "metric",
+      "id": "ram-value",
+      "x": 217,
+      "y": 138,
+      "sensor": "mem.load",
+      "format": "{value:.0f}%",
+      "font_size": 28,
+      "color": "@text",
+      "align": "center",
+      "font": "builtin:Barlow-SemiBold",
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "icon",
+      "id": "ram-icon",
+      "x": 208,
+      "y": 175,
+      "icon": "ram",
+      "size": 17,
+      "color": "@violet",
+      "stroke": 2
+    },
+    {
+      "type": "text",
+      "id": "ram-label",
+      "x": 217,
+      "y": 216,
+      "text": "MEMORY",
+      "font_size": 12,
+      "color": "@muted",
+      "align": "center",
+      "letter_spacing": 2.8
+    },
+    {
+      "type": "rect",
+      "id": "side-card",
+      "x": 300,
+      "y": 90,
+      "w": 164,
+      "h": 146,
+      "color": "@card",
+      "color2": "@card2",
+      "radius": 12,
+      "outline": "@edge"
+    },
+    {
+      "type": "icon",
+      "id": "temp-icon",
+      "x": 312,
+      "y": 102,
+      "icon": "temperature",
+      "size": 18,
+      "color": "@muted",
+      "stroke": 2
+    },
+    {
+      "type": "text",
+      "id": "temp-label",
+      "x": 334,
+      "y": 104,
+      "text": "CPU TEMP",
+      "font_size": 12,
+      "color": "@muted",
+      "letter_spacing": 2
+    },
+    {
+      "type": "metric",
+      "id": "temp-value",
+      "x": 312,
+      "y": 120,
+      "sensor": "cpu.temp",
+      "format": "{value:.0f}{unit}",
+      "font_size": 32,
+      "color": "@text",
+      "fallback": "n/a",
+      "font": "builtin:Barlow-SemiBold",
+      "color_rules": [
+        {
+          "above": 75,
+          "color": "@warn"
+        },
+        {
+          "above": 88,
+          "color": "@crit"
+        }
+      ],
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "icon",
+      "id": "disk-icon",
+      "x": 312,
+      "y": 164,
+      "icon": "disk",
+      "size": 16,
+      "color": "@muted",
+      "stroke": 2
+    },
+    {
+      "type": "text",
+      "id": "disk-label",
+      "x": 334,
+      "y": 165,
+      "text": "DISK",
+      "font_size": 12,
+      "color": "@muted",
+      "letter_spacing": 2
+    },
+    {
+      "type": "metric",
+      "id": "disk-value",
+      "x": 452,
+      "y": 164,
+      "sensor": "disk.load",
+      "format": "{value:.0f}%",
+      "font_size": 14,
+      "color": "@text",
+      "align": "right",
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "bar",
+      "id": "disk-bar",
+      "x": 312,
+      "y": 185,
+      "w": 140,
+      "h": 8,
+      "sensor": "disk.load",
+      "color": "@green",
+      "background": "#ffffff12",
+      "radius": 1,
+      "segments": 14,
+      "segment_gap": 3,
+      "glow": 0.4,
+      "glow_radius": 5,
+      "color_rules": [
+        {
+          "above": 90,
+          "color": "@crit"
+        }
+      ],
+      "finish": "lit"
+    },
+    {
+      "type": "icon",
+      "id": "down-icon",
+      "x": 311,
+      "y": 202,
+      "icon": "download",
+      "size": 14,
+      "color": "@green",
+      "stroke": 2.2
+    },
+    {
+      "type": "metric",
+      "id": "net-down",
+      "x": 452,
+      "y": 201,
+      "sensor": "net.down",
+      "format": "{value:bytes}/s",
+      "font_size": 14,
+      "color": "@text",
+      "align": "right",
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "icon",
+      "id": "up-icon",
+      "x": 311,
+      "y": 218,
+      "icon": "upload",
+      "size": 14,
+      "color": "@pink",
+      "stroke": 2.2
+    },
+    {
+      "type": "metric",
+      "id": "net-up",
+      "x": 452,
+      "y": 217,
+      "sensor": "net.up",
+      "format": "{value:bytes}/s",
+      "font_size": 14,
+      "color": "@text",
+      "align": "right",
+      "tabular": true,
+      "smooth": true
+    },
+    {
+      "type": "rect",
+      "id": "history-card",
+      "x": 16,
+      "y": 248,
+      "w": 448,
+      "h": 60,
+      "color": "@card",
+      "color2": "@card2",
+      "radius": 10,
+      "outline": "@edge"
+    },
+    {
+      "type": "graph",
+      "id": "history",
+      "x": 22,
+      "y": 256,
+      "w": 436,
+      "h": 48,
+      "sensor": "cpu.load",
+      "history": 120,
+      "min": 0,
+      "max": 100,
+      "color": "@accent",
+      "fill": true,
+      "fill_fade": true,
+      "smooth": true,
+      "line_width": 2,
+      "grid": 1,
+      "grid_color": "#ffffff0c",
+      "glow": 0.4,
+      "glow_radius": 6,
+      "finish": "lit",
+      "fill_alpha": 0.5
+    },
+    {
+      "type": "text",
+      "id": "history-label",
+      "x": 28,
+      "y": 256,
+      "text": "CPU HISTORY",
+      "font_size": 10,
+      "color": "@dim",
+      "letter_spacing": 2
+    }
+  ],
+  "grid": {
+    "columns": 5,
+    "rows": 4,
+    "gap": 8,
+    "margin": 8
+  },
+  "style": {
+    "card": "flat",
+    "radius": 12,
+    "glow": 0.5,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-SemiBold",
+    "text_font": "builtin:Barlow-Medium"
+  },
+  "switches": {
+    "frames": {
+      "label": "Frames around every part",
+      "on": true
+    }
+  }
+}

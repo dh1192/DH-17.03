@@ -1,0 +1,8 @@
+{
+"logo file": [
+{"size": 117583, "sha256": "df83019b812219ebd789b6d0b44a189de79394e4595a40e43143b15986778b45", "room": 120000}
+],
+"panel files": [
+{"writes_env": "LIBRE_PANEL_PANEL_WRITES", "report": "https://github.com/syntensa/libre-panel/issues/new?template=start_screen.yml", "unfit": {"turing-1.6-usb": ["aurora", "circuit", "levels"], "turing-2.1-usb": ["aurora", "levels"], "turing-2.8-usb": ["aurora", "levels"], "turing-4.6-usb": ["aurora", "pulse", "levels"], "turing-5.2-usb": ["levels"], "turing-8-usb": ["levels"], "turing-8.8-usb": ["levels"], "turing-9.2-usb": ["levels"], "turing-12.3-usb": ["levels"], "jonsbo-tf3-pump": ["aurora", "levels"]}, "not_taken": "The panel did not take the file: it has what it had before, and nothing was changed. One panel did that when it had no room left.", "too_fine": "This look has more detail than fits in the room Libre Panel uses on this panel, and it is not written coarser: choose another look.", "no_room": "Not written: with the standby clip that is on the panel (685 KB), the boot logo would be more than Libre Panel puts on this panel. Write the standby clip again first: it becomes smaller.", "cut_off": "The standby clip did not fit: the panel took {took} of {size} bytes. It was taken off again, so that the panel is not left full: the panel has no standby clip now. Dark is the smallest look.", "brightness": 61}
+]
+}

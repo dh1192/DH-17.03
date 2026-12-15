@@ -1,0 +1,51 @@
+[package]
+name = "libre-panel-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "GPL-3.0-or-later"
+description = "Libre Panel's native engine: the panels' video, made and sent on time"
+publish = false
+build = "build.rs"
+
+[dependencies]
+# The TURZX panels' command packets are DES-CBC (devices/turzx_usb.py)
+des = { version = "0.8", default-features = false }
+cbc = { version = "0.1", default-features = false }
+# USB without libusb: usbfs on Linux, WinUSB on Windows (the panels come up as WinUSB devices)
+nusb = "0.2.9"
+
+[target.'cfg(unix)'.dependencies]
+# the local time of day each command packet carries (localtime_r)
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# the local time of day (GetLocalTime), the sender's priority and a 1 ms timer
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Media",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    # (IsUserAnAdmin: with the highest rights no library from PATH and no junction of a user's
+    # followed, SetProcessMitigationPolicy of Threading: main.rs's at_start)
+    "Win32_UI_Shell",
+] }
+# the graphics card's H.264 encoder through Media Foundation (mf.rs): its COM interfaces
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+] }
+
+[[bin]]
+name = "libre-panel-engine"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

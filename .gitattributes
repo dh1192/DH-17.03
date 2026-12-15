@@ -1,0 +1,79 @@
+# What GitHub's bar of languages counts (github-linguist). The tests are written in Python and
+# drive the programs, which are written in Rust: 2.7 MB of them, more than three times all the
+# other Python here, so that the bar called a quarter of Libre Panel Python. They are left out
+# of that count. Nothing else about them changes: they are searched, highlighted and compared
+# as before.
+tests/** -linguist-detectable
+
+# DH 17.03 release manifest: preserve byte-exact pinned content on checkout.
+/data/assets/libre-panel.png -text
+/data/editor/app/core/app.js -text
+/data/editor/app/core/i18n.js -text
+/data/editor/app/index.html -text
+/data/editor/app/shell/header.js -text
+/data/editor/app/views/design/fields.js -text
+/data/editor/app/views/design/inspector.js -text
+/data/editor/app/views/design/ops.js -text
+/data/editor/app/views/home/news.js -text
+/data/editor/app/views/home/panel.js -text
+/data/editor/app/views/settings/about.js -text
+/data/editor/app/views/settings/agents.js -text
+/data/editor/app/views/settings/services.js -text
+/data/editor/app/views/settings/system.js -text
+/data/editor/static/icon.png -text
+/data/themes/ai-monitor-chanh-huy-bao/assets/background.png -text
+/data/themes/ai-monitor-chanh-huy-bao/theme.json -text
+/data/themes/dh1703-multi-accounts/assets/background.png -text
+/data/themes/dh1703-multi-accounts/theme.json -text
+/data/themes/duyhai-majesty-1920x462/assets/background.png -text
+/data/themes/duyhai-majesty-1920x462/theme.json -text
+/data/themes/libre-default/theme.json -text
+/packaging/fetch_tools.py -text
+/packaging/icons/libre-panel-512.png -text
+/packaging/icons/libre-panel.ico -text
+/packaging/tools-licenses/PawnIO-COPYING.txt -text
+/packaging/tools-licenses/PawnIO-NOTICE.txt -text
+/packaging/windows/fetch_lhm.py -text
+/packaging/windows/licenses/LGPL-2.1.txt -text
+/packaging/windows/licenses/MIT-dotnet-foundation.txt -text
+/packaging/windows/licenses/MPL-2.0.txt -text
+/rust/app/Cargo.toml -text
+/rust/app/build.rs -text
+/rust/app/src/ai.rs -text
+/rust/app/src/autostart.rs -text
+/rust/app/src/display.rs -text
+/rust/app/src/drawings.rs -text
+/rust/app/src/install.rs -text
+/rust/app/src/lib.rs -text
+/rust/app/src/mainloop.rs -text
+/rust/app/src/server.rs -text
+/rust/app/src/system_setup.rs -text
+/rust/app/src/tray.rs -text
+/rust/app/src/updates.rs -text
+/rust/config/src/dirs.rs -text
+/rust/decode/src/lib.rs -text
+/rust/desktop/build.rs -text
+/rust/desktop/src/show.rs -text
+/rust/i18n/src/lib.rs -text
+/rust/render/src/image.rs -text
+/rust/render/src/renderer.rs -text
+/rust/sensors/src/provider.rs -text
+/rust/sensors/src/service.rs -text
+/rust/services/src/agents.rs -text
+/rust/services/src/agents_service.rs -text
+/rust/services/src/agents_setup.rs -text
+/rust/services/src/agents_usage.rs -text
+/rust/theme/src/model.rs -text
+/rust/winres.rs -text
+/sensorhost/App.config -text
+/sensorhost/LibrePanel.Sensors.csproj -text
+/sensorhost/packages.lock.json -text
+/sensorhost/src/Dell.cs -text
+/sensorhost/src/Hardware.cs -text
+/sensorhost/src/Native.cs -text
+/sensorhost/src/Pipe.cs -text
+/sensorhost/src/Program.cs -text
+/sensorhost/src/Protocol.cs -text
+/sensorhost/src/Reader.cs -text
+/sensorhost/src/Serve.cs -text
+/sensorhost/src/Service.cs -text

@@ -1,0 +1,30 @@
+# DH 17.03 - first run defaults (existing settings are never overwritten).
+theme = "duyhai-majesty-1920x462"
+check_updates = false
+tray_icon = true
+fps = 5
+
+[device]
+model = "majesty-9.16"
+driver = "hongtai"
+orientation = "landscape"
+motion = "full"
+port = ""
+brightness = 60
+dark_on_quit = false
+dark_on_sleep = true
+dark_when_away = false
+
+[sensors.librehardwaremonitor]
+mode = "service"
+
+[services]
+enabled = ["agents"]
+
+[services.agents]
+claude_usage = true
+codex_usage = true
+antigravity_usage = true
+multi_profile_usage = false
+task = false
+notice = false

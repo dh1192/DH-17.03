@@ -1,0 +1,1531 @@
+/* Settings: the sections on the left, the chosen one's groups as cards (Settings.dc.html) */
+
+.settings {
+  display: flex;
+  min-height: 0;
+}
+
+.settings-nav {
+  width: 250px;
+  flex-shrink: 0;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+  background: var(--panel-2);
+  overflow-y: auto;
+}
+
+.settings-nav button {
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.settings-nav button:hover {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+.settings-nav button[aria-current="page"] {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* how many things need attention, beside "Overview" */
+.settings-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-nav-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: #1f1500;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.settings-main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+}
+
+.settings-main > * {
+  width: 100%;
+  max-width: 860px;
+  flex-shrink: 0; /* a long section scrolls; its cards keep their height */
+}
+
+.settings-main h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* what the section holds, in a line under its name */
+.settings-main .settings-lead {
+  margin: -14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.settings-card-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-card-head:last-child {
+  border-bottom: none;
+}
+
+.settings-card-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-card-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.night-times .settings-row-control { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.night-fields { display: flex; align-items: center; gap: 8px; }
+.night-fields .input.time { width: 6.5em; text-align: center; }
+.night-sun { display: flex; align-items: center; gap: 8px; }
+.accent-choice { display: flex; align-items: center; gap: 8px; }
+.accent-colour { width: 36px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+/* card opacity: the theme's or my own, its slider under the choice */
+.card-opacity { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+/* the panels beside this one (Settings → Panels): one block each */
+.more-panel + .more-panel, .settings-card-head + .more-panel { border-top: 1px solid var(--line); }
+.more-panel-head .settings-row-title { font-weight: 600; }
+#panel-more .settings-card-head .btn { white-space: nowrap; }
+.more-actions { display: flex; gap: 8px; }
+.more-spare { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.more-panel-head .settings-row-control { display: flex; align-items: center; gap: 8px; }
+/* where the panels stand, in their real sizes, by a monitor */
+.arrangement { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.arrangement-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.arrangement-text { color: var(--muted); font-size: 13px; max-width: 46em; }
+.arrangement-actions { display: flex; align-items: center; gap: 8px; }
+.arrangement-view { display: block; width: 100%; height: 280px; border-radius: 8px; background: var(--bg-deep); touch-action: none; user-select: none; }
+.arrangement-view text { text-anchor: middle; dominant-baseline: central; font-family: var(--font); pointer-events: none; }
+.arrangement-monitor rect { fill: var(--surface-2); stroke: var(--line-3); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.arrangement-monitor text { fill: var(--faint); }
+.arrangement-panel { cursor: grab; outline: none; }
+.arrangement-panel rect, .arrangement-panel ellipse { fill: var(--accent-softer); stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.arrangement-panel rect, .arrangement-panel ellipse { pointer-events: all; } /* (a preview not loaded yet too) */
+.arrangement-panel image ~ rect, .arrangement-panel image ~ ellipse,
+.arrangement-panel.pictured rect, .arrangement-panel.pictured ellipse { fill: transparent; }
+.arrangement-panel image ~ .arrangement-number, .arrangement-panel.pictured .arrangement-number { fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.6); stroke-width: 3px; }
+.arrangement-panel.unknown rect, .arrangement-panel.unknown ellipse { fill: var(--surface-3); stroke: var(--muted); stroke-dasharray: 6 4; }
+.arrangement-panel.moving { cursor: grabbing; }
+.arrangement-panel:focus-visible rect, .arrangement-panel:focus-visible ellipse { stroke: var(--ring); stroke-width: 3; }
+.arrangement-number { fill: var(--text); font-weight: 600; }
+.arrangement-size { fill: var(--text-2); }
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-row-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-row-hint {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 560px;
+}
+
+.settings-row-hint.nowrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a line under the hint: a state, or where something lives */
+.settings-row-status {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.settings-row-where {
+  color: var(--dim);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.settings-row-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.settings-row-control .input {
+  width: 340px;
+}
+
+.settings-upcoming {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+}
+
+.settings-upcoming p {
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+
+.settings-upcoming p:last-child {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+/* the place of a small action after a control, kept while there is none: the controls
+   stay in line */
+.row-action {
+  min-width: 84px;
+}
+
+/* -- cards with an action in their head, rows that stack, rows that open ------------------------ */
+
+.settings-card-head.split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-card-head.split .link-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.settings-row-status .link-btn {
+  font-size: 12px;
+}
+
+.settings-row.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.settings-row.stacked .settings-row-control {
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 1;
+}
+
+/* the standby clip's name: the field, and the button that takes the panel's own name */
+.experiment-run {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, rgba(127, 127, 127, 0.2));
+}
+
+.experiment-run-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.experiment-run-state {
+  font-size: 13px;
+}
+
+.experiment-run-error {
+  margin: 8px 0 0;
+  color: var(--bad, #e5484d);
+  font-size: 13px;
+}
+
+.experiment-results {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.experiment-results th,
+.experiment-results td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.2));
+}
+
+.experiment-results th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.experiment-results .verdict.ok { color: var(--ok, #3fb950); }
+.experiment-results .verdict.stutter { color: var(--warn, #d29922); }
+.experiment-results .verdict.failed { color: var(--bad, #e5484d); }
+
+/* Settings → Panel → Check the colours: what the panel runs, its range and the range's A/B */
+
+.colour-check {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 18px;
+}
+
+.colour-now,
+.colour-range-now {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.colour-ab {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+
+.colour-ab .muted {
+  flex: 1 1 260px;
+}
+
+.colour-range {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, rgba(127, 127, 127, 0.2));
+}
+
+.colour-range-answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.experiment-tiles {
+  margin-top: 14px;
+}
+
+.experiment-log {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2, rgba(127, 127, 127, 0.08));
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.clip-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-row-control > .input,
+.settings-row-control .select {
+  width: 340px;
+}
+
+.settings-row-control .slider {
+  width: 300px;
+}
+
+.settings-row-control .number-field {
+  width: 150px;
+}
+
+.settings-row-control .number-field .input {
+  width: 100%;
+}
+
+.settings-disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+}
+
+.settings-disclosure:hover {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.settings-disclosure.small {
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settings-disclosure-body {
+  border-top: 1px solid var(--line);
+}
+
+/* whole cards folded away under one row (Panel's fine-tuning): one after the other, flat */
+.settings-disclosure-body > .settings-card {
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.settings-disclosure-body > .settings-card + .settings-card {
+  border-top: 1px solid var(--line);
+}
+
+.settings-disclosure-body > .settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-subhead {
+  padding: 10px 20px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.settings-credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* -- status marks and notes -------------------------------------------------------------------- */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status .dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+.status.ok {
+  color: var(--text-2);
+}
+
+.status.ok .dot {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.status.warn .dot {
+  background: var(--warn);
+}
+
+.status.warn {
+  color: var(--warn);
+}
+
+.status.error {
+  color: var(--danger-text);
+}
+
+.status.error .dot {
+  background: var(--danger);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-3);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.note > .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.note-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.note .btn {
+  flex-shrink: 0;
+}
+
+.note.warn {
+  border-color: rgba(245, 196, 107, 0.3);
+  background: var(--warn-soft);
+}
+
+.note.warn > .icon {
+  color: var(--warn);
+}
+
+.note.error {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.note.error > .icon {
+  color: var(--danger);
+}
+
+.settings-row > .note {
+  flex: 1;
+}
+
+/* -- Panel -------------------------------------------------------------------------------------- */
+
+.settings-card.panel-found {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.panel-outline {
+  flex-shrink: 0;
+  display: block;
+  border-radius: 6px;
+  border: 2px solid var(--line-5);
+}
+
+.panel-outline.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(46, 230, 214, 0.3);
+}
+
+.panel-outline.none {
+  border-style: dashed;
+}
+
+.panel-outline.round {
+  border-radius: 50%;
+}
+
+.panel-found-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-found-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.panel-found-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.panel-found-text .settings-row-hint {
+  margin-top: 4px;
+}
+
+.panel-found-why {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* -- Sensors ------------------------------------------------------------------------------------ */
+
+.source-row {
+  gap: 12px;
+}
+
+.source-row.unused .settings-row-title {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.source-rank {
+  width: 20px;
+  flex-shrink: 0;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: center;
+}
+
+.source-moves {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.state-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  width: 100%;
+}
+
+.state-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.state-list dt {
+  color: var(--muted);
+}
+
+.state-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* -- Services ----------------------------------------------------------------------------------- */
+
+.service-head {
+  border-bottom: none;
+}
+
+.service .option-row {
+  padding: 12px 20px 12px 32px;
+  background: var(--bg);
+}
+
+.service .option-row .settings-row-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.service .option-row .number-field {
+  width: 150px;
+}
+
+.list-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.list-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-items li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-3);
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.list-items li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-items button {
+  display: inline-flex;
+  padding: 3px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.list-items button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* -- Weather and place ------------------------------------------------------------------------- */
+
+.place-search {
+  display: flex;
+  gap: 10px;
+}
+
+.place-search .input {
+  max-width: 420px;
+}
+
+/* OpenWeatherMap's key, saved: that it is, and what can be done with it (never the key) */
+.key-saved {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.places {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-3);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.places li + li {
+  border-top: 1px solid var(--line);
+}
+
+.places button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.places button:hover,
+.places button:focus-visible {
+  background: var(--surface-3);
+}
+
+/* -- About -------------------------------------------------------------------------------------- */
+
+.command {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line-4);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-x: auto;
+  user-select: text;
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.command-row .command {
+  flex: 1 1 260px;
+}
+
+a.btn:hover {
+  color: var(--text);
+}
+
+a.btn-primary:hover {
+  color: var(--accent-ink); /* the hover above is for quiet buttons: this one keeps its ink */
+}
+
+/* report a panel: three steps */
+.report-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-step:last-child {
+  border-bottom: none;
+}
+
+.report-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.report-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-body > strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.report-list {
+  min-height: 60px;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.report-how {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.report-how li + li {
+  margin-top: 2px;
+}
+
+.notices {
+  max-height: 460px;
+  padding: 6px 20px 18px;
+  overflow: auto;
+}
+
+.markdown {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.markdown p,
+.markdown ul {
+  margin: 0 0 10px;
+}
+
+.markdown ul {
+  padding-left: 20px;
+}
+
+.markdown li + li {
+  margin-top: 4px;
+}
+
+.markdown .md-heading {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.markdown code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.markdown blockquote {
+  margin: 0 0 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line-5);
+  color: var(--muted);
+}
+
+.markdown .md-table {
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+
+.markdown table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 10px;
+  border: 1px solid var(--line-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown th {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* -- set up sensors and panel access (Linux), here and on Start ----------------------------------- */
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.setup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.setup-list li strong,
+.hint-card .setup-list li strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.setup-missing {
+  color: var(--warn);
+  font-style: normal;
+}
+
+.setup-list li.setup-power {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setup-power-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.setup-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.setup-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.setup-line .icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.setup-line.ok .icon {
+  color: var(--ok);
+}
+
+.setup-line.warn .icon {
+  color: var(--warn);
+}
+
+.setup-line.error {
+  color: var(--danger-text);
+}
+
+.setup-terminal summary {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hint-card.setup-card {
+  align-items: stretch;
+}
+
+.hint-card.setup-card .note {
+  background: var(--panel-2);
+}
+
+.hint-card.setup-card .btn-primary {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.hint-card.setup-card .link-btn {
+  align-self: flex-start;
+}
+
+/* Settings → Sensors: the fans' looks, a tile with a picture of each */
+.fan-look-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fan-look-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.fan-look-tile:hover {
+  border-color: var(--line-5);
+}
+
+.fan-look-tile[aria-checked="true"] {
+  background: var(--accent-softer);
+  border-color: var(--accent);
+}
+
+.fan-look-tile img {
+  width: 64px;
+  height: 64px;
+}
+
+/* the looks of the weather symbols (weather.js): three symbols on a panel's ground each */
+.symbol-pack-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-bottom: 0;
+  padding: 14px 20px 18px;
+}
+
+.fan-look-tile.symbol-pack-tile img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  aspect-ratio: 3;
+  border-radius: 8px;
+}
+
+/* -- the panel's start screen (startscreen.js) ---------------------------------------------- */
+
+.boot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+
+.boot-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+/* the looks: a small boot logo each */
+.boot-look-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin-bottom: 0;
+}
+
+.fan-look-tile.boot-look-tile img {
+  width: 100%;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+}
+
+.boot-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.boot-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.boot-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  border-radius: 8px;
+  background: #000;
+  overflow: hidden;
+}
+
+.boot-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* a bar on end: its screens stand upright */
+.boot-tile.upright .boot-picture {
+  height: 380px;
+}
+
+.boot-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.boot-actions,
+.boot-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.boot-actions .btn,
+.boot-foot .btn {
+  height: 34px;
+  padding: 0 12px;
+}
+
+.boot-foot {
+  font-size: 13px;
+}
+
+/* -- Overview: what needs attention (health.js), here and in short on Start -------------------- */
+
+.health-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.health-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.health-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.health.good .health-badge {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--ok);
+}
+
+.health-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.health-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.health-item.error .health-mark {
+  color: var(--danger);
+}
+
+.health-item.info .health-mark {
+  color: var(--muted);
+}
+
+.health-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.health-text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.health-text span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 600px;
+  overflow-wrap: anywhere;
+}
+
+.health-action {
+  flex-shrink: 0;
+}
+
+.health-action:empty {
+  display: none;
+}
+
+.health-go {
+  gap: 4px;
+}
+
+.health-go .icon {
+  margin-right: -4px;
+}
+
+/* the short form, for Start: a card of its own */
+.health.compact {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 196, 107, 0.3);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.health.compact .health-head {
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.health.compact .health-head h2 {
+  font-size: 14px;
+}
+
+.health.compact .health-item {
+  padding: 10px 16px;
+  gap: 10px;
+}
+
+.health.compact .health-text strong {
+  font-size: 13px;
+}
+
+.health-short {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.health.compact .health-action .btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* each part at a glance: a row that leads to its section */
+.glance-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 13px 20px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.glance-row:last-child {
+  border-bottom: none;
+}
+
+.glance-row:hover,
+.glance-row:focus-visible {
+  background: var(--surface-2);
+}
+
+.glance-row > .icon {
+  flex-shrink: 0;
+  color: var(--dim);
+}
+
+.glance-title {
+  width: 210px;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.glance-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.glance-value.ok {
+  color: var(--text-2);
+}
+
+.glance-value.warn {
+  color: var(--warn);
+}
+
+/* a keyboard shortcut (hotkeys.js): the keys it is, or, clicked, waiting for them */
+.hotkey-recorder {
+  min-width: 160px;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.hotkey-recorder.listening {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-softer);
+}
+
+/* Settings → Panel: a port that may be a Turing panel, its sizes to choose from (panel.js) */
+.panel-maybe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.panel-maybe-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* a panel added step by step (newpanel.js) */
+.new-panel-step { margin: -6px 0 10px; }
+.new-panel-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 4px 0 18px; min-height: 120px; }
+.new-panel-body .select { min-width: 280px; }
+.setting-note { margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--muted); }
+.setting-note.warn { color: var(--warn); }
+
+/* Settings → Sensors → Values from JSON: each source in a block of its own */
+.json-source {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.json-source textarea.input {
+  width: 100%;
+  min-height: 4.5em;
+  resize: vertical;
+}
+
+/* AI activity: what setting up adds, to read before it is done */
+.agents-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.agents-line label {
+  cursor: pointer;
+}
+
+/* where the plan's usage came from, or why none came: a second state under the first */
+.agents-usage {
+  display: block;
+  max-width: 560px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.agents-preview {
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre;
+}
+
+/* Settings → Panel → Transitions: a choice and its Show beside it, what "random" picks from */
+.transition-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transition-show {
+  padding: 6px 9px;
+}
+
+.transition-picks,
+.option-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.option-picks {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.transition-pick,
+.option-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.transition-pick.on,
+.option-pick.on {
+  color: var(--text);
+}

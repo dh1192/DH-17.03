@@ -1,0 +1,38 @@
+# The website's live panel (site/live): Libre Panel's renderer for a browser, WebAssembly on
+# WASI. A workspace of its own: its two shims stand in for crates a browser has no use for,
+# and the app's own build never sees them (docs/WEBSITE.md).
+[workspace]
+
+[package]
+name = "lp-web"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+lp-py = { path = "../py" }
+lp-pixels = { path = "../pixels" }
+lp-text = { path = "../text" }
+lp-theme = { path = "../theme" }
+lp-render = { path = "../render" }
+lp-devices = { path = "../devices" }
+lp-i18n = { path = "../i18n" }
+lp-decode = { path = "../decode" }
+indexmap = "2"
+
+[profile.release]
+opt-level = 3
+debug = false
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = true
+
+[patch.crates-io]
+# FreeType is part of the program here, not a library found where it runs (shims/libloading)
+libloading = { path = "shims/libloading" }

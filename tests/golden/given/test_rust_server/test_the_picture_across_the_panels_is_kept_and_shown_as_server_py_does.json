@@ -1,0 +1,10 @@
+{
+"answers": [
+[
+{"asked": "7ae70b0974b3", "status": "HTTP/1.0 404 Not Found", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"error\": \"no picture across the panels\"}"},
+{"asked": "0076d7a73fd2", "status": "HTTP/1.0 200 OK", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"across\": \"across/picture.jpg\", \"stamp\": 1795403977241206695}", "home": {"across/": "", "across/picture.jpg": {"sha256": "71302e0062df61c5", "bytes": 284161}, "config.toml": "across = \"across/picture.jpg\"\ntheme = \"slate\"\nlanguage = \"de\"\n[device]\ndriver = \"virtual\"\n[sensors]\nproviders = []\n"}},
+{"asked": "7ae70b0974b3", "status": "HTTP/1.0 200 OK", "headers": {"Content-Type": "image/jpeg", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": {"sha256": "2da92e1b1fa7c700", "bytes": 30012}},
+{"asked": "dc6245877581", "status": "HTTP/1.0 400 Bad Request", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"error\": \"das ist kein Bild, das sich lesen l\\u00e4sst\"}"}
+]
+]
+}

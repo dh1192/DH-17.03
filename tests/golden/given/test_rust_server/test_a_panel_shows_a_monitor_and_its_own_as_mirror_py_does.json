@@ -1,0 +1,8 @@
+{
+"capture": [
+"ffmpeg -v error -nostdin -f x11grab -framerate 10 -draw_mouse 0 -video_size 800x600 -i :7+2660,51 -an -vf scale=1920:480,fps=10 -pix_fmt rgb24 -f rawvideo pipe:1"
+],
+"xrandr": [
+["xrandr --fb 6400x1440", "xrandr --setmonitor LibrePanel 1920/508x480/127+4480+0 none", "xrandr --delmonitor LibrePanel", "xrandr --fb 4480x1440"]
+]
+}

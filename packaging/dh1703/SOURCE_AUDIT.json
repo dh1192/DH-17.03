@@ -1,0 +1,22 @@
+{
+  "base_commit": "426db4f00877979ea2b6d8e1006ac276e45f093e",
+  "base_archive_sha256": "5ad4798a787e9cc97ef6c51adabee8233f74759c8f93f68d1a382d6049b37af7",
+  "final_overlay_records": 71,
+  "patches": [
+    "DuyHai_AI_Monitor_v0.1_Build_v2",
+    "DH_17.03_Update",
+    "DH_17.03_Sensor_Update",
+    "DH_17.03_Video_Update",
+    "DH_17.03_Video_Fix"
+  ],
+  "static_checks": [
+    "base archive sha256 and commit comment",
+    "all patch manifest checksums",
+    "final 71 records",
+    "Python AST",
+    "TOML parse",
+    "no private auth/config files; upstream Cargo config retained"
+  ],
+  "windows_build": "not executed for combined package",
+  "physical_video": "pending"
+}

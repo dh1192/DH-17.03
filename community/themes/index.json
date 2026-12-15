@@ -1,0 +1,93 @@
+{
+  "format": "libre-panel-community/1",
+  "themes": [
+    {
+      "name": "All-In with Codex",
+      "author": "Varulfen, after Libre Panel contributors",
+      "description": "Übersicht auf einem 3,5\" Monitor - CPU/ MEM/ GPU Temperatur, Auslastung, Frequenz. Übersicht für Codex inkl. Wochen und 5 Std. Übersicht, Netzwerkauslastung und einer variablen Kachel, je nach Situation. Natürlich Uhrzeit und aktuelle Temperatur",
+      "sizes": [
+        "480x320"
+      ],
+      "preview": "all-in-with-codex/preview.png",
+      "zip": "all-in-with-codex/all-in-with-codex.zip",
+      "sha256": "4bed4a66b5b52b973f0045c0eb0fe126b559433425e981728af78a3a0d9c072c"
+    },
+    {
+      "name": "Midnight Howling",
+      "author": "Varulfen 3D Designs",
+      "description": "A simple theme displaying clear PC metrics, the moon phase, and the time. Enjoy the howling.",
+      "sizes": [
+        "480x320"
+      ],
+      "preview": "midnight-howling/preview.png",
+      "zip": "midnight-howling/midnight-howling.zip",
+      "sha256": "0aa076e329a8292883935b1751ea1c95363fb735ea7b5819a0346e56456a64fa"
+    },
+    {
+      "name": "Compact_Combat",
+      "author": "Varulfen 3D Designs",
+      "description": "A stylish theme for gaming. CPU stats, GPU, FPS, and fan speeds—all at a glance.",
+      "sizes": [
+        "480x320"
+      ],
+      "preview": "compact-combat/preview.png",
+      "zip": "compact-combat/compact-combat.zip",
+      "sha256": "45649268e91efa24a7ec319d460a2219351e3b4a954ac48ca19ff43cd6f65ddd"
+    },
+    {
+      "name": "Gold Time Vertical",
+      "author": "WM, after MAdRGB (TURZX forum)",
+      "description": "Ein Portrait Theme für 8.8\" Displays. Gebaut für einen weißen PC",
+      "sizes": [
+        "480x1920"
+      ],
+      "preview": "gold-time-vertical/preview.png",
+      "zip": "gold-time-vertical/gold-time-vertical.zip",
+      "sha256": "4d6137250db864a8fc5b01bd478ed3a52676b8f9128f474864bfd9004c61add9"
+    },
+    {
+      "name": "Basic Computer Info",
+      "author": "Will Daher",
+      "description": "Time, date, CPU activity and fan speed, I/O activity, network activity, basic weather",
+      "sizes": [
+        "320x480"
+      ],
+      "preview": "basic-computer-info/preview.png",
+      "zip": "basic-computer-info/basic-computer-info.zip",
+      "sha256": "48349546a4e2e4ce1a3060271b37576e6fa9d98a9af73cb78b03c9c9af2d46fb"
+    },
+    {
+      "name": "Cyberpunk 2077",
+      "author": "ardenad, after Sebastian",
+      "description": "A 1920×480 dashboard for horizontal screens, built around the official Cyberpunk 2077 key art. The hero artwork fills the left panel inside a rounded frame, while the right side shows a large 24-hour clock with seconds and the current date. A top strip displays the running game and its live FPS, and three gauge cards break down CPU, GPU and RAM load with temperature, power draw, frequency and fan",
+      "sizes": [
+        "1920x480"
+      ],
+      "preview": "cyberpunk-2077/preview.png",
+      "zip": "cyberpunk-2077/cyberpunk-2077.zip",
+      "sha256": "e81490348ac51bf08590b00d32cc79d0494d689c59561a09a71339d441a53500"
+    },
+    {
+      "name": "Pragmata",
+      "author": "ardenad, after Sebastian",
+      "description": "A 1920×480 dashboard for horizontal screens, featuring the Pragmata character artwork. A light, clean layout places the art in a rounded frame on the left, with a large clock, seconds and full date on the right. The header shows the active game and its FPS; three gauge cards report CPU, GPU and RAM usage alongside temperature, power, frequency and fan speed. The footer displays network download/up",
+      "sizes": [
+        "1920x480"
+      ],
+      "preview": "pragmata/preview.png",
+      "zip": "pragmata/pragmata.zip",
+      "sha256": "11e7111ee40d32d59d49e96335372fbaf3f7ff74208a75924921ac29d272c5c2"
+    },
+    {
+      "name": "Triple monitor",
+      "author": "wdaher, after Libre Panel contributors",
+      "description": "Primary host and two additional machines, with CPU, Memory, Temperature, Frequency and Network information via MQTT. Linked to agents for Mac and Synology.",
+      "sizes": [
+        "1920x480"
+      ],
+      "preview": "triple-monitor/preview.png",
+      "zip": "triple-monitor/triple-monitor.zip",
+      "sha256": "3ab6de2cd7ff436a662d8cce94f1ea00f7a8e3f9a3153ee997982639d20b4542"
+    }
+  ]
+}

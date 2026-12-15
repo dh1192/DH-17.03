@@ -1,0 +1,7 @@
+DH 17.03 source snapshot (2026-12-15)
+Derived from Libre Panel, GPL-3.0-or-later.
+Upstream: https://github.com/syntensa/libre-panel
+Upstream commit: 426db4f00877979ea2b6d8e1006ac276e45f093e
+Consolidated through DH_17.03_Video_Fix.
+Corresponding project source archive: DH_17.03_Source_GitHub.zip.
+For redistribution, provide the corresponding source with the installer or by a compliant source distribution method, and retain LICENSE and NOTICE.md, dependency license texts and source references. The installer built from a locally installed app must be matched to its actual source; an exact binary-to-source match is not established by static hashes of the UI alone. The source-build procedure is the preferred way to build a publicly distributed release from this snapshot.

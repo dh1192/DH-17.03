@@ -1,0 +1,5 @@
+{
+"sources": [
+{"background": true, "sources": [{"name": "linux", "readings": true, "status": {"chips": 1, "temperatures": 1, "fans": 0, "graphics": "hyperv_drm", "nvidia driver": null, "cpu power": null}, "details": [["chips", "1"], ["temperatures", "1"], ["fans", "0"], ["graphics", "hyperv_drm"]], "hint": null, "problem": false}, {"name": "psutil", "readings": true, "status": null, "details": [], "hint": null, "problem": false}, {"name": "sky", "readings": 6, "status": null, "details": [], "hint": null, "problem": false}, {"name": "media", "readings": 0, "status": {"read with": null, "now": null, "error": null}, "details": [], "hint": null, "problem": false}, {"name": "mangohud", "readings": 0, "status": null, "details": [], "hint": null, "problem": false}, {"name": "hardware", "readings": 2, "status": null, "details": [], "hint": null, "problem": false}, {"name": "services", "readings": 0, "status": null, "details": [], "hint": null, "problem": false}]}
+]
+}

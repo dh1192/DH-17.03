@@ -1,0 +1,11 @@
+{
+"encoded": [
+["image/jpeg", "59e28acb928742b888e4c0adc2ed6da70dc12dadf38ee4cf20efb2710b28799e"],
+["image/png", "RGB", "4e9706fdf565acdc56d2cc3b0f61e87dbc5c5f70c92822c291b72b38bf040140"],
+["image/jpeg", "88e606707be52d20d623397a4378ecb1bf2b4d12850bc993cb25255aaeea120f"],
+["image/jpeg", "a8140e3120be105786b2f57c13a0758d06b49f523377d90e8f501d8ca494b104"]
+],
+"meter": [
+{"keys": ["fps", "target_fps", "streaming", "render_ms", "render_peak_ms", "kbps", "blocks_per_s", "max_depth", "bit_rate", "encoder", "waits", "drops", "usb_errors", "panel_restarts", "ffmpeg_restarts", "uptime_s"], "none": ["bit_rate", "blocks_per_s", "drops", "encoder", "kbps", "max_depth", "waits"]}
+]
+}

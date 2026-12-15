@@ -1,0 +1,10 @@
+{
+"answers": [
+[
+{"asked": "5d4fa09b54d8", "status": "HTTP/1.0 200 OK", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"running\": false, \"step\": -1, \"of\": 0, \"left_s\": 0, \"steps\": [], \"results\": [], \"error\": \"\", \"ended\": \"\"}"},
+{"asked": "5fb98b9a9666", "status": "HTTP/1.0 409 Conflict", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"error\": \"the experiment needs the running app\"}"},
+{"asked": "5c51ba83fde1", "status": "HTTP/1.0 400 Bad Request", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"error\": \"expected {\\\"action\\\": \\\"start\\\" or \\\"stop\\\"}\"}"},
+{"asked": "51f6dd2dd438", "status": "HTTP/1.0 400 Bad Request", "headers": {"Content-Type": "application/json", "Content-Length": "<len>", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"}, "body": "{\"error\": \"expected {\\\"action\\\": \\\"start\\\" or \\\"stop\\\"}\"}"}
+]
+]
+}

@@ -1,0 +1,130 @@
+{
+  "format": "libre-panel-theme/1",
+  "name": "Terra Vertical",
+  "author": "Libre Panel contributors",
+  "license": "CC0-1.0",
+  "description": "Libre Panel's earth screen: the earth as it is now, turning slowly, lit by the sun where it stands, the cities' lights on its night side and your place marked, whether it is day or night there with the sunrise and sunset; the time in other places, the moon as it is lit tonight and the time. The globe is NASA's Blue Marble and Black Marble. Without a place it faces your time zone.",
+  "display": {
+    "model": "turing-9.2-usb",
+    "orientation": "portrait",
+    "width": 480,
+    "height": 1920
+  },
+  "palette": {
+    "bg": "#0A0E13",
+    "bg2": "#06090D",
+    "surface": "#0D1219",
+    "line": "#1F2A36",
+    "track": "#18212C",
+    "text": "#E8EEF4",
+    "text2": "#C9D3DE",
+    "text3": "#93A1B2",
+    "dim": "#5F6E80",
+    "accent": "#5FC8FF",
+    "cpu": "#2EE6D6",
+    "gpu": "#7F9CFF",
+    "mem": "#C792FF",
+    "disk": "#5FB6FF",
+    "net": "#34D399",
+    "warn": "#F5C46B",
+    "crit": "#F87171"
+  },
+  "font": "builtin:Barlow-Medium",
+  "background": {
+    "color": "@bg",
+    "image": "assets/backdrop.png",
+    "gradient": [
+      "@bg",
+      "@bg2"
+    ]
+  },
+  "refresh_ms": 1000,
+  "animation": {
+    "smoothing_ms": 600
+  },
+  "grid": {
+    "columns": 12,
+    "rows": 48,
+    "gap": 1,
+    "margin": 16
+  },
+  "style": {
+    "card": "glass",
+    "radius": 14,
+    "glow": 0.6,
+    "backdrop": "flat",
+    "display_font": "builtin:Barlow-SemiBold",
+    "text_font": "builtin:Barlow-Medium",
+    "card_opacity": 0.6
+  },
+  "widgets": [
+    {
+      "type": "clock",
+      "id": "clock",
+      "x": 90,
+      "y": 9,
+      "format": "%H:%M",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 96,
+      "color": "@text",
+      "digits": "roll",
+      "finish": "acrylic"
+    },
+    {
+      "type": "clock",
+      "id": "seconds",
+      "x": 352,
+      "y": 28,
+      "format": "%S",
+      "font": "builtin:Barlow-SemiBold",
+      "font_size": 32,
+      "color": "@accent",
+      "digits": "roll",
+      "glow": 0.6,
+      "glow_radius": 8
+    },
+    {
+      "type": "clock",
+      "id": "date",
+      "x": 240,
+      "y": 118,
+      "format": "%A · %d %B",
+      "font": "builtin:Barlow-Medium",
+      "font_size": 22,
+      "color": "@text2",
+      "uppercase": true,
+      "letter_spacing": 3,
+      "tabular": false,
+      "align": "center",
+      "max_width": 440
+    },
+    {
+      "type": "module",
+      "id": "earth",
+      "module": "earth",
+      "col": 0,
+      "row": 4,
+      "cols": 12,
+      "rows": 20,
+      "card": "off"
+    },
+    {
+      "type": "module",
+      "id": "world",
+      "module": "world",
+      "col": 0,
+      "row": 24,
+      "cols": 12,
+      "rows": 13
+    },
+    {
+      "type": "module",
+      "id": "moon",
+      "module": "moon",
+      "col": 0,
+      "row": 37,
+      "cols": 12,
+      "rows": 11
+    }
+  ]
+}

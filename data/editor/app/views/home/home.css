@@ -1,0 +1,1673 @@
+/* Start: the launcher, a first start and the gallery of themes (Home.dc.html, Start.dc.html) */
+
+.start {
+  overflow-y: auto;
+  padding: 28px;
+  gap: 24px;
+}
+
+.start h1,
+.start h2 {
+  margin: 0;
+}
+
+.start-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.start-head h1 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* -- the launcher ----------------------------------------------------------------------------- */
+
+.start.launcher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto;
+  align-content: start;
+  align-items: start;
+  gap: 28px;
+}
+
+.start-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.panel-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-card-title h2 {
+  font-size: 20px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-card-title p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.panel-card-title .panel-card-detail {
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.state-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+.state-dot.showing {
+  background: var(--ok);
+  box-shadow: 0 0 10px var(--ok);
+}
+
+.state-dot.waiting,
+.state-dot.starting {
+  background: var(--warn);
+}
+
+.state-dot.error {
+  background: var(--danger);
+}
+
+/* the picture at the panel's own proportions, never taller than a third of the window: the
+   panel's card and the next step under it stay together on one screen */
+.panel-picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: min(36vh, 300px);
+  border-radius: 10px;
+  background: var(--picture);
+  border: 1px solid var(--line-2);
+  overflow: hidden;
+}
+
+.panel-picture img,
+.panel-picture canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%; /* (the box's: a picture of other proportions is shown whole, not cut) */
+  width: auto;
+  height: auto;
+}
+
+/* a panel on end: a tall picture in a box of its own height */
+.panel-picture.upright {
+  height: min(44vh, 380px);
+  max-height: none;
+  aspect-ratio: auto !important;
+}
+
+.panel-picture.upright img,
+.panel-picture.upright canvas {
+  max-height: 100%;
+}
+
+.panel-picture-note {
+  margin: 0;
+  padding: 0 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* the live picture: a click shows it large (a button of the box's look, a hint in its corner) */
+.panel-picture-open {
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+  transition: border-color 0.15s ease;
+}
+
+.panel-picture-open:hover {
+  border-color: var(--line-5);
+}
+
+.panel-picture-large {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(10, 14, 19, 0.72);
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.panel-picture-open:hover .panel-picture-large,
+.panel-picture-open:focus-visible .panel-picture-large {
+  opacity: 1;
+}
+
+/* how it runs, in a line: it leads to Status */
+.panel-card-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.panel-card-line svg {
+  opacity: 0.55;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.panel-card-line:hover {
+  color: var(--text);
+}
+
+.panel-card-line:hover svg {
+  opacity: 1;
+  transform: translateX(1px);
+}
+
+/* the picture large (a dialog of its own: the picture as wide as the window lets it be) */
+.dialog.picture {
+  width: min(1600px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  padding: 18px 20px 20px;
+  gap: 14px;
+}
+
+.dialog-backdrop:has(.dialog.picture) {
+  align-items: center;
+  padding: 24px;
+}
+
+.picture-large-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.picture-large-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.picture-large-title .dialog-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picture-large-title p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.picture-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  border-radius: 10px;
+  background: var(--picture);
+  border: 1px solid var(--line-2);
+  overflow: hidden;
+}
+
+.picture-large canvas {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 170px);
+  width: auto;
+  height: auto;
+}
+
+/* no picture of the panel (yet): the theme's own, dimmed, with the note over it */
+.panel-picture.still img {
+  opacity: 0.28;
+}
+
+.panel-picture.still .panel-picture-note {
+  position: absolute;
+  max-width: calc(100% - 32px);
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(10, 14, 19, 0.82);
+  color: var(--text-2);
+}
+
+.panel-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+
+.panel-card-brightness,
+.panel-card-flip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+}
+
+.panel-card-brightness .slider input {
+  min-width: 140px;
+  width: 180px;
+  flex: none;
+}
+
+.start-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.start-themes,
+.start-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.start-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.start-side h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.start-side-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.start-side-hint {
+  margin: -6px 0 2px;
+  font-size: 13px;
+}
+
+.quick-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.quick-theme:hover {
+  border-color: var(--line-5);
+}
+
+.quick-theme.current {
+  background: var(--accent-softer);
+  border-color: var(--accent);
+}
+
+.quick-theme-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 132px;
+  height: 40px;
+  border-radius: 5px;
+  background: var(--picture);
+  overflow: hidden;
+}
+
+.quick-theme-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.quick-theme-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.quick-theme-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-theme-note {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-theme-note.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* the first steps (a first start of this version), the news (an update) and what the panel
+   shows when (the normal theme and each page with its switch): short lists */
+.first-steps,
+.news-card,
+.pages-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 22px 8px;
+  border-radius: 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+
+.news-card {
+  background: linear-gradient(180deg, var(--accent-softer), transparent 70%), var(--panel-2);
+  border-color: rgba(46, 230, 214, 0.22);
+}
+
+.news-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pages-card-head,
+.first-steps-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.pages-card-head {
+  justify-content: space-between;
+}
+
+.pages-card h2,
+.first-steps h2,
+.news-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pages-card-rows,
+.first-steps-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages-card-row,
+.first-step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.pages-card-row:first-child,
+.first-step:first-child {
+  border-top: 0;
+}
+
+.pages-card-text,
+.first-step-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.pages-card-text strong,
+.first-step-text strong {
+  font-size: 14px;
+}
+
+.pages-card-theme {
+  color: var(--text-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pages-card-row.off .pages-card-theme,
+.pages-card-row.off .pages-card-text strong {
+  color: var(--muted);
+}
+
+/* the cards of the card slot: their place in the order, the arrows that change it */
+.cards-card-hint {
+  margin: 0 0 2px;
+  font-size: 13px;
+}
+
+.cards-choice-place {
+  min-width: 18px;
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cards-choice-move {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* which card is on show, and how one goes to the next */
+.cards-choice-how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+
+.cards-choice-how .select {
+  flex: none; /* (in the field's column: as tall as the select, under its name) */
+}
+
+.cards-choice-more > summary {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cards-choice-more > summary:hover {
+  color: var(--text);
+}
+
+.cards-choice-time {
+  width: 112px;
+  flex: none;
+}
+
+.cards-choice-never {
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.cards-choice-setup {
+  align-self: flex-start;
+  font-size: 12px;
+}
+
+.pages-card-always {
+  min-width: 40px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* the first steps: a mark, what it is, and what does it */
+.first-step-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line-4);
+  color: #071512;
+}
+
+.first-step.done .first-step-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.first-step.done .first-step-text strong {
+  color: var(--muted);
+}
+
+.first-step-action {
+  flex: none;
+}
+
+/* what keeps the panel from all it can do: what is missing, and the button that fixes it */
+.hint-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--warn-soft);
+  border: 1px solid rgba(245, 196, 107, 0.25);
+}
+
+.hint-card-text {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hint-card.setup-card {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.range-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hint-card strong {
+  color: var(--warn);
+}
+
+.hint-card p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.hint-card .btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-color: rgba(245, 196, 107, 0.4);
+  background: transparent;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* -- the question about the panel's standby clip (clip.js) ------------------------------------ */
+
+.clip-card,
+.update-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 22px 20px;
+  border-radius: 16px;
+  background: var(--accent-softer);
+  border: 1px solid rgba(46, 230, 214, 0.25);
+  flex-shrink: 0;
+}
+
+.clip-card-icon,
+.update-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  padding-top: 1px;
+  color: var(--accent);
+}
+
+.clip-card-body,
+.update-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.clip-card-body h2,
+.update-card-body h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.clip-card-body p,
+.update-card-body p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.clip-card-form,
+.update-card-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 640px;
+  margin-top: 14px;
+}
+
+.clip-card-form .input {
+  flex: 1 1 220px;
+}
+
+.clip-card-form .btn {
+  flex-shrink: 0;
+}
+
+/* -- a first start and the gallery ------------------------------------------------------------ */
+
+.start.first,
+.start.gallery {
+  display: flex;
+  flex-direction: column;
+  padding: 40px clamp(28px, 5vw, 72px) 48px;
+  gap: 26px;
+}
+
+/* what needs attention (health.js's short form hides what overflows it): not squeezed by the
+   gallery under it */
+.start.first > .health {
+  flex-shrink: 0;
+}
+
+.start.gallery .start-head h1 {
+  font-size: 30px;
+}
+
+/* which themes, and Import… */
+.start-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* a .zip dragged over the gallery: dropped, it is added to your themes */
+.start.gallery.dropping {
+  outline: 2px dashed var(--accent);
+  outline-offset: -10px;
+  border-radius: 18px;
+}
+
+.gallery-drop {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-strip {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 26px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(46, 230, 214, 0.1), rgba(46, 230, 214, 0.02));
+  border: 1px solid rgba(46, 230, 214, 0.25);
+  flex-shrink: 0;
+}
+
+.panel-strip.none {
+  background: var(--panel-2);
+  border-color: var(--line-3);
+}
+
+.panel-strip-shape {
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 18px rgba(46, 230, 214, 0.35);
+}
+
+.panel-strip.none .panel-strip-shape {
+  border-color: var(--dim);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.panel-strip-shape.round {
+  border-radius: 50%;
+}
+
+.panel-strip-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-strip-text strong {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.panel-strip-text .muted {
+  font-size: 15px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.theme-grid.big {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.theme-grid-item {
+  display: flex;
+  min-width: 0;
+}
+
+.theme-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* a collection (themes that belong together): apart from the rest, closed until it is opened;
+   the community's themes (sharing.js) the same way */
+.theme-collection,
+.community-themes {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-3);
+}
+
+.theme-collection-toggle,
+.community-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+}
+
+.theme-collection-toggle:hover,
+.community-toggle:hover {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+.theme-collection-text,
+.community-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-collection-title,
+.community-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.community-lead {
+  font-size: 13px;
+}
+
+.theme-collection-count {
+  flex-shrink: 0;
+  padding: 1px 9px;
+  border: 1px solid var(--line-4);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.theme-collection-body,
+.community-body {
+  padding-top: 14px;
+}
+
+/* the launcher's line for a collection: the way to its group in the gallery */
+.quick-collection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.quick-collection:hover {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+.quick-collection-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.quick-collection strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.theme-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-2);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.theme-card:hover,
+.theme-card:focus-within {
+  border-color: var(--line-5);
+}
+
+.theme-card.current {
+  border-color: var(--accent);
+}
+
+.theme-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.theme-card-main:focus-visible {
+  outline-offset: -3px;
+}
+
+.theme-card-picture {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  border-radius: 8px;
+  background: var(--picture);
+  overflow: hidden;
+}
+
+.theme-card-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 210px;
+  width: auto;
+  height: auto;
+}
+
+/* a panel on end: tall pictures in narrow cards */
+.theme-grid.upright,
+.theme-grid.upright.big {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.theme-grid.upright .theme-card-picture img {
+  max-height: 440px;
+}
+
+.theme-card-text {
+  display: flex;
+  flex-wrap: wrap; /* in a narrow card the note goes below the name */
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.theme-card-name {
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-card-note {
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.theme-card-badge,
+.theme-card-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.theme-card-badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.theme-card-tag {
+  border: 1px solid var(--line-4);
+  color: var(--text-2);
+}
+
+/* what the panel shows until a theme is chosen (a first start) */
+.theme-card-tag.default {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* "Edit" in the card's corner, beside the name and what it is made for (in two lines there):
+   always there, with its name; on Start → Themes "Export…" before it */
+.theme-card-actions {
+  position: absolute;
+  right: 14px;
+  bottom: 19px;
+  display: flex;
+  gap: 6px;
+}
+
+.theme-card-edit,
+.theme-card-export {
+  height: 30px;
+  padding: 0 11px;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.theme-card-export {
+  padding: 0 8px;
+}
+
+.theme-card.editable .theme-card-text {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  padding-right: 124px;
+}
+
+.theme-card.editable.exportable .theme-card-text {
+  padding-right: 162px;
+}
+
+/* a theme just added (imported, installed) */
+.theme-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.theme-card.editable .theme-card-note {
+  text-align: left;
+}
+
+/* narrow cards (a panel on end): "Edit" under the name */
+.theme-grid.upright .theme-card.editable {
+  flex-direction: column;
+}
+
+.theme-grid.upright .theme-card.editable .theme-card-text {
+  padding-right: 0;
+}
+
+.theme-grid.upright .theme-card-actions {
+  position: static;
+  align-self: flex-start;
+  margin: -4px 14px 14px;
+}
+
+/* the community's themes: a card with its picture, what it is and Install */
+.community-card .theme-card-main {
+  cursor: default;
+}
+
+.community-card-author {
+  margin-top: -8px;
+  font-size: 13px;
+}
+
+.community-card-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.community-card-install,
+.community-card-update,
+.community-card-look {
+  gap: 6px;
+}
+
+/* Install (Update for an older copy of yours), and for another panel's theme first how it
+   looks on the chosen one */
+.community-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-self: flex-start;
+}
+
+/* that look, adapted, in its dialog: as wide as the dialog lets it be */
+.community-look {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 4px 0 12px;
+  border-radius: 8px;
+  background: #000;
+}
+
+.community-note {
+  margin: 0 8px 14px;
+}
+
+/* the chosen panel's community themes first, every size a click away */
+.community-scope {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 8px 12px;
+}
+
+.community-fits {
+  align-self: flex-start;
+}
+
+.community-card-show {
+  align-self: flex-start;
+  gap: 6px;
+}
+
+/* sharing a theme with everyone: what it is called and shows, then GitHub's form */
+.share-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.share-count {
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.share-allowed {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.share-allowed input {
+  margin-top: 2px;
+}
+
+.share-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.share-steps .done {
+  color: var(--text);
+}
+
+/* what a click on the picture does, said over it while the pointer is there */
+.theme-card-picture {
+  position: relative;
+}
+
+.theme-card-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(4, 33, 30, 0.92);
+  border: 1px solid rgba(46, 230, 214, 0.45);
+  color: var(--accent-hi);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+
+.theme-card-main:hover .theme-card-hint,
+.theme-card-main:focus-visible .theme-card-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.start-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-wide {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.btn-dashed-wide {
+  border-style: dashed;
+  border-color: var(--line-5);
+  background: transparent;
+}
+
+.panel-strip.compact {
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: 12px;
+}
+
+.panel-strip.compact .panel-strip-shape {
+  display: none;
+}
+
+.panel-strip.compact .panel-strip-text {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.panel-strip.compact .panel-strip-text strong {
+  font-size: 16px;
+}
+
+.panel-strip.compact .panel-strip-text .muted {
+  font-size: 13px;
+}
+
+/* -- screens in turn (sequence.js) --------------------------------------------------------------- */
+
+/* the launcher's "More for your panel": a row each, what it is and the way to it */
+.sequence-card,
+.scenes-card,
+.more-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+}
+
+.more-row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.sequence-card.on,
+.scenes-card.on,
+.more-row.volume-tile.on {
+  border-color: var(--accent);
+}
+
+.sequence-card-head,
+.scenes-card-head,
+.sequence-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.more-row-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.more-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.more-row-text strong {
+  font-size: 14px;
+}
+
+.sequence-card .btn,
+.scenes-card .btn,
+.more-row .btn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+}
+
+.start-screen-thumb {
+  flex-shrink: 0;
+  width: 76px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+}
+
+.start-screen-thumb.upright {
+  width: 32px;
+  height: 64px;
+}
+
+.sequence-chips,
+.scene-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sequence-chips li,
+.scene-chips li {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.sequence-chips li.current,
+.scene-chips li.current {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+}
+
+.sequence-now {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sequence-now .muted {
+  font-weight: 400;
+}
+
+.sequence-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* lines a hand and an eye can follow, however wide the window */
+.sequence-page > * {
+  max-width: 1040px;
+}
+
+.sequence-lead {
+  margin: 0;
+  max-width: 760px;
+}
+
+.sequence-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sequence-step {
+  display: grid;
+  grid-template-columns: 28px 132px minmax(160px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1.5px solid var(--line);
+}
+
+.sequence-step.current {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+}
+
+.sequence-step.invalid {
+  border-color: var(--danger, #f87171);
+}
+
+.sequence-index {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.sequence-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sequence-time .number-field,
+.sequence-time input {
+  width: 84px;
+}
+
+.sequence-tools {
+  display: flex;
+  gap: 2px;
+}
+
+.sequence-error {
+  grid-column: 3 / -1;
+  color: var(--danger, #f87171);
+  font-size: 12.5px;
+}
+
+.sequence-empty {
+  margin: 0;
+}
+
+.sequence-foot {
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.sequence-hint {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* changes that leaving the page would lose */
+.sequence-unsaved {
+  color: var(--warn);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .sequence-step {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .sequence-step .quick-theme-picture {
+    display: none;
+  }
+  .sequence-time,
+  .sequence-tools,
+  .sequence-error {
+    grid-column: 2;
+  }
+}
+
+/* a first start, one step after the other: its number, what it asks, and how */
+.start-step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.start-step-number {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(46, 230, 214, 0.5);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.start-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.start-step-text strong {
+  font-size: 17px;
+}
+
+.start-step-text .muted {
+  font-size: 13.5px;
+}
+
+/* how the panel is mounted: large choices next to the question */
+.start-mounted .mounted-choice {
+  margin-left: 8px;
+}
+
+.start.first .start-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.start.first .start-head p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.start.gallery .start-head p {
+  margin: 6px 0 0;
+}
+
+.mounted-choice.big button {
+  padding: 8px 18px;
+  font-size: 14px;
+}
+
+/* a narrow browser: the themes under the panel */
+@media (max-width: 1000px) {
+  .start.launcher {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* a newer version (update.js): the card of the clip's question, with pip's command where there
+   is no download */
+.update-card .update-card-now {
+  font-size: 13px;
+}
+
+.update-card-command code {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* "Update to" (update.js, on the card and in Settings → About): what it does, the download's
+   progress, then "Install and restart" */
+.update-now {
+  max-width: 640px;
+  margin-top: 10px;
+}
+
+.update-now p.update-now-line,
+.update-now p.update-now-error {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.update-now p.update-now-error {
+  color: var(--danger-text);
+}
+
+.update-now progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+  accent-color: var(--accent);
+}
+
+/* scenes: a chip to put one on, a cross to take it out */
+.scene-chips li {
+  padding: 0;
+  align-items: center;
+}
+
+.scene-chip,
+.scene-remove {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.scene-chip {
+  padding: 3px 4px 3px 10px;
+}
+
+.scene-remove {
+  display: inline-flex;
+  padding: 3px 8px 3px 2px;
+  color: var(--muted);
+}
+
+.scene-remove:hover {
+  color: var(--text);
+}
