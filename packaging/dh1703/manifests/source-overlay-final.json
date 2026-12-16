@@ -1,0 +1,370 @@
+[
+  {
+    "path": "data/assets/libre-panel.png",
+    "sha256": "72C16A322DA4CBE2F04F649A287E5DAD67C4F981BD94B73DAF396ADD6350078C"
+  },
+  {
+    "path": "data/editor/app/core/app.js",
+    "sha256": "3E3FA09A0F0B01A1242AB2D5C6118E8ED67E8E79AF68734238F76653A9EDD742"
+  },
+  {
+    "path": "data/editor/app/core/i18n.js",
+    "sha256": "B0EB6B0AD7AF55377519AFCE5F728017091002EADEC932ADCDD48A45CFEAE460"
+  },
+  {
+    "path": "data/editor/app/index.html",
+    "sha256": "4AEA57992C8E97B8FEA3CCA4C0893AE8D3937550FD5BA73AF70A1D3C875D0C59"
+  },
+  {
+    "path": "data/editor/app/shell/header.js",
+    "sha256": "4AA72FFC70A26887722CF61B4BC85A758EB35C18C03E723A1EBE326DDC288423"
+  },
+  {
+    "path": "data/editor/app/views/design/fields.js",
+    "sha256": "3F604C2A9821126EB92BBC2FA668B0B5CA31F3828790405D36B729343ACC9B49"
+  },
+  {
+    "path": "data/editor/app/views/design/inspector.js",
+    "sha256": "3551D712E040CAE1A3E9BC6EADC3601F2D3CE562276F56B48B00E6CBCAAB1EED"
+  },
+  {
+    "path": "data/editor/app/views/design/ops.js",
+    "sha256": "DFE91672BFF0F75EA4474890C5CC2C242A3A781D291D03A17FE44344FA048C94"
+  },
+  {
+    "path": "data/editor/app/views/home/news.js",
+    "sha256": "1CFE9269C128BF4D99383AAB553F0666420ED2AC0B8D8F9C0D96581CF49F0765"
+  },
+  {
+    "path": "data/editor/app/views/home/panel.js",
+    "sha256": "3AF924EC33E8685A97BECA70A75CCB942F1D9791DB910DE89E7EC79DF304B9A0"
+  },
+  {
+    "path": "data/editor/app/views/settings/about.js",
+    "sha256": "64B6BEBAC9BE2E9523F5C16FC9D1D62DA774A45D8AB3F195D01BC40499C2A595"
+  },
+  {
+    "path": "data/editor/app/views/settings/agents.js",
+    "sha256": "83FFF9625EC2E08F204C51E533C47873D8C827B6B4DC7A8B3F8228CDDAAF4441"
+  },
+  {
+    "path": "data/editor/app/views/settings/services.js",
+    "sha256": "579641B0963428B76BFAC87F144650B10B1714AA2BC8CE8536C40EE156B6D87A"
+  },
+  {
+    "path": "data/editor/app/views/settings/system.js",
+    "sha256": "581D5EAA88F61D761A9B7F8B4EFACA951108102163ABC2A5F55ACB8651A04134"
+  },
+  {
+    "path": "data/editor/static/icon.png",
+    "sha256": "72C16A322DA4CBE2F04F649A287E5DAD67C4F981BD94B73DAF396ADD6350078C"
+  },
+  {
+    "path": "data/themes/ai-monitor-chanh-huy-bao/assets/background.png",
+    "sha256": "10152381ECE563B95499C4E86501714527A21D54A518056218B2CF1F788415BB"
+  },
+  {
+    "path": "data/themes/ai-monitor-chanh-huy-bao/theme.json",
+    "sha256": "A55AE000EA95FAC4ADBAA24503D3D2A4306C9E3AA612AFCAA3D94E78C696B56A"
+  },
+  {
+    "path": "data/themes/dh1703-all-accounts/assets/background.png",
+    "sha256": "FBCAEB9ACFC6D10525CBDC628B94CB5C17FE713444890971D7AA09BEB674CB13"
+  },
+  {
+    "path": "data/themes/dh1703-all-accounts/theme.json",
+    "sha256": "50AD129DE0A28A84E71E85EF26BE6334B334D747101A26ECDF4D4D5EDA606E32"
+  },
+  {
+    "path": "data/themes/dh1703-multi-accounts/assets/background.png",
+    "sha256": "FBCAEB9ACFC6D10525CBDC628B94CB5C17FE713444890971D7AA09BEB674CB13"
+  },
+  {
+    "path": "data/themes/dh1703-multi-accounts/theme.json",
+    "sha256": "AE307C3E2ADEC5DB778B8F17300EBE2BBC874C48F181D553807AC2003050F90E"
+  },
+  {
+    "path": "data/themes/duyhai-majesty-1920x462/assets/background.png",
+    "sha256": "FBCAEB9ACFC6D10525CBDC628B94CB5C17FE713444890971D7AA09BEB674CB13"
+  },
+  {
+    "path": "data/themes/duyhai-majesty-1920x462/theme.json",
+    "sha256": "37BD9E1B66531A460FB9D0043C9C7D8643BF81C8BD3739AAB4A3B79F4B734FB4"
+  },
+  {
+    "path": "data/themes/libre-default/theme.json",
+    "sha256": "718B19100FAF0FB5EBDD5251ECB24F687CFC512DE94F5A5408BCAF2A1EE6F401"
+  },
+  {
+    "path": "packaging/dh1703/scripts/REMOVE_AGY_SLOTS.ps1",
+    "sha256": "105DCCD22B65BC5A6155CD7246EF31B1EF117B5DF81EBB85F166B6653A097E77"
+  },
+  {
+    "path": "packaging/dh1703/scripts/SETUP_AGY_SLOTS.ps1",
+    "sha256": "D443C70E1791816F5BACC9383CD26EA2750E6EF0E69F6D10B8AA57C761B04226"
+  },
+  {
+    "path": "packaging/dh1703/scripts/build_helpers.py",
+    "sha256": "62B8AED08170ADE95EF7EBF8B0DA1F5CE5AA74445034F735EA862FFAE8DACC68"
+  },
+  {
+    "path": "packaging/fetch_tools.py",
+    "sha256": "3C66DEFE87BEAAD358DE535E911EF39EFE5A9382A86426956BCFBF71B8F3CDFE"
+  },
+  {
+    "path": "packaging/icons/libre-panel-512.png",
+    "sha256": "72C16A322DA4CBE2F04F649A287E5DAD67C4F981BD94B73DAF396ADD6350078C"
+  },
+  {
+    "path": "packaging/icons/libre-panel.ico",
+    "sha256": "6FC6F17110F84ED76AE970DB514D8EC706B22AE0730281D256216EC75F468F04"
+  },
+  {
+    "path": "packaging/tools-licenses/PawnIO-COPYING.txt",
+    "sha256": "189B1AF95D661151E054CEA10C91B3D754E4DE4D3FECFB074C1FB29476F7167B"
+  },
+  {
+    "path": "packaging/tools-licenses/PawnIO-NOTICE.txt",
+    "sha256": "5A334FF36EE56C0005E081C8A4EFC19B3B8BA2552071C5EA9745761C5EAF8FA4"
+  },
+  {
+    "path": "packaging/windows/fetch_lhm.py",
+    "sha256": "04359D339825C5A32CC5CD6BEE3F4B106B58A96DF1C7D786D968756901C64294"
+  },
+  {
+    "path": "packaging/windows/licenses/LGPL-2.1.txt",
+    "sha256": "1E7E6BAE5A5BDE32F1AE5A7C37A082D1AB03CF89354F7F936AC40BE9E39A6531"
+  },
+  {
+    "path": "packaging/windows/licenses/MIT-dotnet-foundation.txt",
+    "sha256": "D7A68596AB69B06F51CA278A6545148E4269A9381C26D597C13DF5D88E08CF5B"
+  },
+  {
+    "path": "packaging/windows/licenses/MPL-2.0.txt",
+    "sha256": "2684DE17300E0A434686F1EC7F8AF6045207A4B457A3FE04B2B9CE655E7C5D50"
+  },
+  {
+    "path": "rust/app/Cargo.toml",
+    "sha256": "384A6D337E197708B1BD40DEB1D0AA448D21C8EA59A14E75DF552EA2D5F507B7"
+  },
+  {
+    "path": "rust/app/build.rs",
+    "sha256": "F052A156110C2EDEB1387EDD5C01BC5A7F414C09647F7975BAED127CF65E6687"
+  },
+  {
+    "path": "rust/app/fixtures/lhm_data.json",
+    "sha256": "1777D671875CAB8BE39724FE7AA8452E011561D0C051D487321586BBC7628AEC"
+  },
+  {
+    "path": "rust/app/src/ai.rs",
+    "sha256": "6248B6160FB02D5B85CD55DDAD5CF850681203F39971D8E746ECB2763C5D2D91"
+  },
+  {
+    "path": "rust/app/src/autostart.rs",
+    "sha256": "F9880008A4E871F76E610049486AAFEB49B9F8F1CB0F9906CDEC6F94E4C58983"
+  },
+  {
+    "path": "rust/app/src/display.rs",
+    "sha256": "CFA1157F0436D0D92C0E34A2827AAC6DEDD79864CFFFC5131DD4FB0C3AF259EE"
+  },
+  {
+    "path": "rust/app/src/doctor.rs",
+    "sha256": "13D0D6410AE45FE52D5A0BD2FE612DBC0C03A2E460EF6796FDABFDBF12E6FFFA"
+  },
+  {
+    "path": "rust/app/src/drawings.rs",
+    "sha256": "A2C689C89672E8709C9AC65E7A6765391FEA9AB74BFC5447E2D4E16C7CBC4D06"
+  },
+  {
+    "path": "rust/app/src/install.rs",
+    "sha256": "B9D78A1F8F2435F6EA39327C71C272B73A98DF09190324D4EB281D3140FC2EA3"
+  },
+  {
+    "path": "rust/app/src/lib.rs",
+    "sha256": "FF7B581EBAF840DC5D9ADE3B84745107358CBC16F207E1A885EE27B3BCFCC056"
+  },
+  {
+    "path": "rust/app/src/mainloop.rs",
+    "sha256": "DE4CEDFEB249D6A2212061FC44BAEC24DF0921A3336387D0B2DD65BE216EB87D"
+  },
+  {
+    "path": "rust/app/src/server.rs",
+    "sha256": "78DAA8DEB149066EC2840A3BA5A96D8313D90E50FB49B70D0B4DF9FB9B13990D"
+  },
+  {
+    "path": "rust/app/src/system_setup.rs",
+    "sha256": "44D927DD013BF8950D627F522549188DE99D3BF96F1BF4973ABC330BD0698F74"
+  },
+  {
+    "path": "rust/app/src/tray.rs",
+    "sha256": "3CF3EC8DC0CD8CD7B3AC243EB1160FC069A2991DA8551D2866F87476802C15CD"
+  },
+  {
+    "path": "rust/app/src/updates.rs",
+    "sha256": "08ED29992884E85719991E94697589B961E0146941EFE97B28F600B5D1829D2F"
+  },
+  {
+    "path": "rust/config/src/dirs.rs",
+    "sha256": "0E4C3A6F1AFB146A2C630A092593D4B165D3522F612AF45431EEDA507787A57F"
+  },
+  {
+    "path": "rust/decode/src/lib.rs",
+    "sha256": "27DF6FE435FE284507CD23702B9D33ED40105F212F27E7943639023FEA38D074"
+  },
+  {
+    "path": "rust/desktop/build.rs",
+    "sha256": "53A0BB80A390523FD40FBC1659817CAAC9F3394CD3205D37BC9C790EA5E45C2A"
+  },
+  {
+    "path": "rust/desktop/src/show.rs",
+    "sha256": "BC60ECB8CB33761D80542F65BF7685045C3AB1FD9A4832F6F2CF84D56EC0824C"
+  },
+  {
+    "path": "rust/i18n/src/lib.rs",
+    "sha256": "2199E716C563022BF9768DD542A46A31FB84D63972771828D5AAC6B46C91FB4F"
+  },
+  {
+    "path": "rust/render/src/image.rs",
+    "sha256": "35C77BF77DDEEA30CFF6C7F9C1EADCA14DCDD93D78CE25A259970E7D7B8E668A"
+  },
+  {
+    "path": "rust/render/src/list.rs",
+    "sha256": "26E55F17C5397A26C8865545326AE68D79F89DEAA8E81B77FAFD2F529E8C808B"
+  },
+  {
+    "path": "rust/render/src/rect.rs",
+    "sha256": "34EFC0705E1264553F3171CA0FB1489F66973061C7F99CC3628875F6FD9CD4C6"
+  },
+  {
+    "path": "rust/render/src/renderer.rs",
+    "sha256": "95B77E3DF10E95C1D31000419917C722C87634839AD34DAD699C0CE8B17CF738"
+  },
+  {
+    "path": "rust/sensors/src/provider.rs",
+    "sha256": "68437C78D6FC886B173368FE87203D416AFB325F8095FFDD981F7B3E06B56EA0"
+  },
+  {
+    "path": "rust/sensors/src/service.rs",
+    "sha256": "DC914FE1612D8448D0184140062BCFF44E3EDA9194DE77C41C783F8D41B99E95"
+  },
+  {
+    "path": "rust/services/Cargo.toml",
+    "sha256": "69277dc8bbd05d2785e41087d9555d60e704a4f9dc0335752799f69ae7ea81e6"
+  },
+  {
+    "path": "rust/services/src/ai/agents.rs",
+    "sha256": "B2E586FD6791103B4AAA8D535A08BB0C058D2E3C3FFEFFA6CFFC858A3298F799"
+  },
+  {
+    "path": "rust/services/src/ai/agy_multi.rs",
+    "sha256": "231604679E6AE809F1B880D540E619C154A71449105C5F5D5ADB1BD9DC2B2956"
+  },
+  {
+    "path": "rust/services/src/ai/agy_slots.rs",
+    "sha256": "BDBD345106E329C060D1587AC82D335D987E8BB2ECAA002BC48B008672502E8D"
+  },
+  {
+    "path": "rust/services/src/ai/chrome.rs",
+    "sha256": "3D273B675B724038945516923606C7CBF4A74771E6DF8BE745B383F96C319B02"
+  },
+  {
+    "path": "rust/services/src/ai/connect.rs",
+    "sha256": "89105CE31AF1BC72B7135CBDEB4766A10722A046EE0FDEFA67FB67E20B7A66AC"
+  },
+  {
+    "path": "rust/services/src/ai/service.rs",
+    "sha256": "EB915EBA201B666116887BDC78AB7ED45F09A7260FE24787FA25ED7306433231"
+  },
+  {
+    "path": "rust/services/src/ai/setup.rs",
+    "sha256": "C99B7E89FC5D3F87FF563DB23E409D156AEAE1E8406E28D4868A03ABCB5337A4"
+  },
+  {
+    "path": "rust/services/src/ai/usage.rs",
+    "sha256": "acff8251042db0f8ee3ea8eabbf7206fd9dcb7c2d8d35d016c9f8c6b6c00232c"
+  },
+  {
+    "path": "rust/services/src/lib.rs",
+    "sha256": "0E0B00B382CA0E13B57775D18A6CF3379438A02491FE4F6342994A774ADE0A06"
+  },
+  {
+    "path": "rust/theme/src/model.rs",
+    "sha256": "5B832ABAC2D8E54D62A69FED5C056B17A1D15F6BB6B7951D896FB8EAA8D88E4F"
+  },
+  {
+    "path": "rust/theme/src/tables.rs",
+    "sha256": "0F379E77E8DDEE63474D57F84964F3A0623BC973FFC33CB1CB846C6313D19F99"
+  },
+  {
+    "path": "rust/winres.rs",
+    "sha256": "3BEE4E9F4E08FFC2E1539A3BF8F86FE77B975017D449DE1BBE2B61F44894D5AC"
+  },
+  {
+    "path": "sensorhost/App.config",
+    "sha256": "28E3A93F748CA685BC4BA00BC743F06D2E068DB344E612F99D96CB3816424F51"
+  },
+  {
+    "path": "sensorhost/LibrePanel.Sensors.csproj",
+    "sha256": "7137DEE4E7B11021F9ABCBF6944B4C38E2D8AC60E4E4F9F2E4AC4C9C82DE6B3F"
+  },
+  {
+    "path": "sensorhost/packages.lock.json",
+    "sha256": "BA00A45EF6D891D0DE8E36B58522498611C10397B2404914CC905F921CBB972D"
+  },
+  {
+    "path": "sensorhost/src/Dell.cs",
+    "sha256": "7411B59D86A7CE9E6BAC84599A7B735BF7927620F938D689E4D7084687AEAAE2"
+  },
+  {
+    "path": "sensorhost/src/Hardware.cs",
+    "sha256": "DC6296C06DE6DF61899BC45BFC1D770A5BEA0643FA05E87C034B96DB5DCC8B0C"
+  },
+  {
+    "path": "sensorhost/src/Native.cs",
+    "sha256": "2BC2505221CD286F3664EBED31920BE8FEDDB9C5874C0B7912CECF4EE4DEEA7A"
+  },
+  {
+    "path": "sensorhost/src/Pipe.cs",
+    "sha256": "157F2F1728F28E0592219D8F62DF9FCD4FEF795AD76761CA46B5BD9900FA43F6"
+  },
+  {
+    "path": "sensorhost/src/Program.cs",
+    "sha256": "B4D1C2288F0CDD80CBF0D6340D6F1F97A07414B69993169E0A1B813F799A834B"
+  },
+  {
+    "path": "sensorhost/src/Protocol.cs",
+    "sha256": "5289F9B47A139330AF13FB634F36211E82F701858ECE66FDF54E034EF9138C0F"
+  },
+  {
+    "path": "sensorhost/src/Reader.cs",
+    "sha256": "6C32ADF359DFE1C52A38793B7EBA1DE3101F0DEF1B39468E7983CC54CF7F0BDF"
+  },
+  {
+    "path": "sensorhost/src/Serve.cs",
+    "sha256": "070322E063AB7E2D20ECFCD88443894E7981A7018C678EAE6604AF6612DCD9BE"
+  },
+  {
+    "path": "sensorhost/src/Service.cs",
+    "sha256": "A8D135172DAC0D397859D4DD2776F250E46C98C37147898D2EFF4AD2EE41DCC6"
+  },
+  {
+    "path": "tools/dh1703_accounts/AGY_MULTI.py",
+    "sha256": "6334BD621998E2DA024946A716D22777FF3B64D12FE85D83DCFCB743A24F1F8F"
+  },
+  {
+    "path": "tools/dh1703_accounts/DH_ACCOUNTS.cmd",
+    "sha256": "C033DDF092D13170B6A0E6CE9F1A669C2664C495E912B328FAAF731BC837B494"
+  },
+  {
+    "path": "tools/dh1703_accounts/DH_AI_Accounts.py",
+    "sha256": "7FDD43CB6B065567B75427CE2332F08DDC9C8752295B9B3039687B405391DCB1"
+  },
+  {
+    "path": "tools/dh1703_accounts/README.vi.md",
+    "sha256": "C9B43D91C5177B1F8513483B405D8ECBA0C0584BDFF53BE5AA935F6F20B9A584"
+  },
+  {
+    "path": "tools/dh1703_accounts/test_dh1703_accounts.py",
+    "sha256": "79EF8E368B61C31EE3DDB1F1C752E1DF0273682CD3193DAFA2DDC23D623017D0"
+  }
+]

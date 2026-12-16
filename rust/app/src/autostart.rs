@@ -607,7 +607,7 @@ impl Autostart {
     /// Where the entry lives, or (on an unsupported system) that there is none.
     pub fn location(&self) -> String {
         match self.kind() {
-            "windows" if self.elevated(false) => said(
+            "windows" if self.run_value().is_none() && self.elevated(false) => said(
                 "Task Scheduler: {name}, with the highest rights",
                 &[("name", WINDOWS_TASK)],
             ),
@@ -911,5 +911,23 @@ mod tests {
             desktop_exec(&["/a b/x%".into(), "tray".into()]).unwrap(),
             "env \"/a b/x%%\" tray".replace('\\', "\\\\")
         );
+    }
+
+    #[test]
+    fn test_regression_windows_location_prefers_run_value_without_task_query() {
+        let dir = std::env::temp_dir().join(format!("lp-autostart-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("run"), "\"C:\\App\\DuyHaiAIMonitor.exe\" tray --background").unwrap();
+        let prev = std::env::var_os("LP_TEST_AUTOSTART");
+        unsafe { std::env::set_var("LP_TEST_AUTOSTART", &dir) };
+        let auto = Autostart::new("C:\\App\\DuyHaiAIMonitor.exe");
+        let loc = auto.location();
+        match prev {
+            Some(v) => unsafe { std::env::set_var("LP_TEST_AUTOSTART", v) },
+            None => unsafe { std::env::remove_var("LP_TEST_AUTOSTART") },
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(loc.starts_with("HKEY_CURRENT_USER\\"), "expected Run key location, got {loc}");
     }
 }

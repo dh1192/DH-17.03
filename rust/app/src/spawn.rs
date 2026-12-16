@@ -277,7 +277,12 @@ mod windows {
         // SAFETY: STARTUPINFOEXW is plain data, zero a valid start.
         let mut start: STARTUPINFOEXW = unsafe { std::mem::zeroed() };
         start.StartupInfo.cb = std::mem::size_of::<STARTUPINFOEXW>() as u32;
-        start.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        start.StartupInfo.dwFlags = if flags & 0x0800_0000 != 0 {
+            start.StartupInfo.wShowWindow = 0; // SW_HIDE
+            STARTF_USESTDHANDLES | 0x0000_0001 // STARTF_USESHOWWINDOW
+        } else {
+            STARTF_USESTDHANDLES
+        };
         start.StartupInfo.hStdInput = in_theirs.0;
         start.StartupInfo.hStdOutput = out_theirs.0;
         start.StartupInfo.hStdError = err_theirs.0;

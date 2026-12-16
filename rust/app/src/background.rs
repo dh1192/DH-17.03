@@ -623,6 +623,8 @@ pub struct BackgroundApp {
     config_file: PathBuf,
     /// what the start at login runs: this program's `tray --background`, with the --config asked
     autostart_command: Vec<String>,
+    /// cached autostart handle (preserves Task Scheduler query cache across 1s tray polls)
+    autostart: crate::autostart::Autostart,
     /// the port asked for the app's server (another is used if it is taken)
     port: u16,
     company: Arc<Company>,
@@ -656,8 +658,11 @@ impl BackgroundApp {
                 let thread = std::thread::Builder::new().name("hotkeys-apply".into());
                 let _ = thread.spawn(move || hotkeys.apply(&named));
             })));
+            let autostart_command = crate::autostart::launch_command(asked.config.as_deref());
+            let autostart = crate::autostart::Autostart::new(&autostart_command[0]);
             BackgroundApp {
-                autostart_command: crate::autostart::launch_command(asked.config.as_deref()),
+                autostart_command,
+                autostart,
                 config_file,
                 port: asked.port.unwrap_or(crate::server::PORT),
                 panel: PanelService::new(home.clone(), asked, Arc::clone(&company)),
@@ -962,8 +967,8 @@ impl BackgroundApp {
         })
     }
 
-    fn autostart(&self) -> crate::autostart::Autostart {
-        crate::autostart::Autostart::new(&self.autostart_command[0])
+    fn autostart(&self) -> &crate::autostart::Autostart {
+        &self.autostart
     }
 
     /// set_autostart: Libre Panel started at login (its background app), or no longer.

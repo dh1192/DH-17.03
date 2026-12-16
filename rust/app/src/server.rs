@@ -504,6 +504,27 @@ const ROUTES: &[Route] = &[
             Err(why) => x.error(&why.msg, 409, ""),
         },
     ),
+    private("GET", "/api/ai/chrome-profiles", |_, x, _, _| {
+        x.json(&crate::ai::chrome_profiles(), 200)
+    }),
+    private("GET", "/api/ai/agy/connect/status", |_, x, _, u| {
+        let query = crate::http::parse_qs(&u.query);
+        let flow_id = crate::http::first(&query, "flow_id");
+        match crate::ai::agy_connect_status(flow_id) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("GET", "/api/ai/profile/connect/status", |_, x, _, u| {
+        let query = crate::http::parse_qs(&u.query);
+        let flow_id = crate::http::first(&query, "flow_id");
+        match crate::ai::profile_connect_status(flow_id) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
     private("POST", "/api/ai/setup", |s, x, _, _| {
         let config = match lp_config::load_config(&s.config_file, lp_config::platform()) {
             Ok(config) => config,
@@ -513,6 +534,90 @@ const ROUTES: &[Route] = &[
             return;
         };
         match crate::ai::set_up(&config, &payload, s.port) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/connect/start", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_connect_start(&payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/connect/submit", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_connect_submit(&payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/connect/cancel", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_connect_cancel(&payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/slots/rename", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_slot_rename(&payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/slots/disconnect", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_slot_disconnect(&payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/agy/isolated", |s, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::agy_setup_isolated(&payload, &s.home.data) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/profile/connect/start", |s, x, _, _| {
+        let config = match lp_config::load_config(&s.config_file, lp_config::platform()) {
+            Ok(config) => config,
+            Err(why) => return x.error(&why.msg, 409, ""),
+        };
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::profile_connect_start(&config, &payload) {
+            Ok(told) => x.json(&told, 200),
+            Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
+            Err(crate::ai::Refused::Failed(why)) => failed(x, &why),
+        }
+    }),
+    private("POST", "/api/ai/profile/connect/cancel", |_, x, _, _| {
+        let Some(payload) = x.read_json(MAX_JSON) else {
+            return;
+        };
+        match crate::ai::profile_connect_cancel(&payload) {
             Ok(told) => x.json(&told, 200),
             Err(crate::ai::Refused::Said(why, status)) => x.error(&why, status, ""),
             Err(crate::ai::Refused::Failed(why)) => failed(x, &why),

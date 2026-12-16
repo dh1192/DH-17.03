@@ -11,9 +11,9 @@ import json
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "packaging" / "dh1703" / "source-overlay-final.json"
+MANIFEST = ROOT / "packaging" / "dh1703" / "manifests" / "source-overlay-final.json"
 PRIVATE_DIRS = {"ai-profiles", ".codex", ".claude", ".gemini", ".antigravity", ".agy", ".ssh", "secrets", "private-themes", "user-themes"}
-PRIVATE_NAMES = {"auth.json", "credentials.json", "token.json", "tokens.json", "oauth_creds.json", "auth_tokens.json", "config.toml.local"}
+PRIVATE_NAMES = {"auth.json", "credentials.json", "token.json", "tokens.json", "oauth_creds.json", "auth_tokens.json", "config.toml.local", "workers.dpapi", "workers.staging.json", "slots.json", "agy_slots.json"}
 PRIVATE_SUFFIXES = {".pem", ".pfx", ".p12", ".key"}
 OUTPUT_DIRS = {".git", "target", "__pycache__", ".venv", "venv", "node_modules", ".pytest_cache"}
 MAX_GIT_BYTES = 100 * 1024 * 1024
@@ -24,8 +24,8 @@ def main() -> int:
     print(f"DH 17.03 source root: {ROOT}")
     try:
         records = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
-        if not isinstance(records, list) or len(records) != 71:
-            raise ValueError("Expected 71 records for this snapshot")
+        if not isinstance(records, list) or len(records) != 92:
+            raise ValueError("Expected 92 records for this snapshot")
         seen: set[str] = set()
         for record in records:
             name = record["path"]

@@ -1628,4 +1628,584 @@ mod tests {
         assert_eq!(rows[0].text, "12.4% web");
         assert_eq!(reads_of(&w), ["mqtt.pve.vms.*.cpu"]);
     }
+
+    #[test]
+    fn test_regression_duyhai_majesty_multi_account_theme_loads_and_renders() {
+        use crate::renderer::Options;
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fonts_dir = root.join("data/fonts");
+        let env = lp_theme::Env { fonts_dir };
+        let theme = lp_theme::load_theme(&root.join("data/themes/duyhai-majesty-1920x462"), &env)
+            .expect("duyhai-majesty-1920x462 loads");
+        assert!(theme.warnings.is_empty(), "warnings: {:?}", theme.warnings);
+
+        if let Some(appdata) = std::env::var_os("APPDATA") {
+            let personal = std::path::PathBuf::from(appdata).join("DuyHaiAIMonitor/themes/17.03");
+            if personal.join("theme.json").is_file() {
+                let ptheme = lp_theme::load_theme(&personal, &env).expect("personal HUY BAO theme loads");
+                assert!(ptheme.warnings.is_empty(), "personal warnings: {:?}", ptheme.warnings);
+            }
+        }
+
+        let mut r = Renderer::new(theme, &env, Options { preview: true, animate: false, dither: false })
+            .expect("renderer");
+
+        let add_reading = |snap: &mut Snapshot, key: &str, value: Value, unit: &str, label: &str| {
+            let mut rd = Reading::of(value);
+            rd.unit = unit.to_string();
+            rd.label = label.to_string();
+            snap.readings.insert(key.to_string(), rd);
+        };
+        let active_ids = |r: &Renderer, snap: &Snapshot| -> Vec<String> {
+            r.widgets
+                .iter()
+                .filter(|w| widget::flag(w, "visible", true) && !r.missing(w, snap))
+                .map(|w| widget::text(w, "id").to_string())
+                .collect()
+        };
+        let metric_shown = |r: &mut Renderer, snap: &Snapshot, id: &str| -> String {
+            let w = r
+                .widgets
+                .iter()
+                .find(|w| widget::text(w, "id") == id)
+                .cloned()
+                .expect("widget id");
+            match r.metric_text(&w, snap).expect("metric_text") {
+                crate::metric::Shown::Text(t, _) => t,
+                crate::metric::Shown::LeftOut(why) => panic!("left out: {why}"),
+            }
+        };
+        let has_freetype = lp_text::freetype_version().is_ok();
+
+        // 1) Single-account mode
+        let mut s1 = Snapshot::default();
+        s1.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_reading(&mut s1, "ai.antigravity.profile", Value::Str("Acc1".into()), "", "");
+        add_reading(&mut s1, "ai.antigravity.slot_count", Value::int(1), "", "");
+        add_reading(&mut s1, "ai.antigravity.gemini.five_hour", Value::Float(9.0), "%", "");
+        add_reading(&mut s1, "ai.antigravity.gemini.five_hour_age", Value::Float(10.0), "s", "");
+        let vis1 = active_ids(&r, &s1);
+        assert!(vis1.contains(&"gemini-source".to_string()));
+        assert!(!vis1.contains(&"gemini-m2-1-id".to_string()));
+        assert_eq!(metric_shown(&mut r, &s1, "gemini-source"), "Acc1");
+        let (_, boxes1) = r.render(s1, 1.0).expect("render 1-account");
+        assert!(boxes1.contains_key("gemini-five_hour-bar"));
+        assert!(!boxes1.contains_key("gemini-m2-1-bg"));
+        if has_freetype {
+            assert!(boxes1.contains_key("gemini-source"));
+        }
+
+        // 2) 2-account mode
+        let mut s2 = Snapshot::default();
+        s2.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_reading(&mut s2, "ai.antigravity.multi_active", Value::int(2), "", "");
+        add_reading(&mut s2, "ai.antigravity.slot_count", Value::int(2), "", "");
+        for (idx, name) in [(1, "Acc1"), (2, "Acc2")] {
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.id"), Value::Str(name.into()), "", name);
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.status"), Value::Str("current".into()), "", "");
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.gemini.five_hour"), Value::Float(10.0), "%", "");
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.gemini.five_hour_age"), Value::Float(5.0), "s", "");
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.gemini.week"), Value::Float(25.0), "%", "");
+            add_reading(&mut s2, &format!("ai.antigravity.active.{idx}.gemini.week_age"), Value::Float(5.0), "s", "");
+        }
+        let vis2 = active_ids(&r, &s2);
+        assert!(!vis2.contains(&"gemini-source".to_string()));
+        assert!(vis2.contains(&"gemini-m2-1-id".to_string()));
+        assert!(vis2.contains(&"gemini-m2-2-id".to_string()));
+        assert!(!vis2.contains(&"gemini-m4-1-id".to_string()));
+        assert_eq!(metric_shown(&mut r, &s2, "gemini-m2-1-id"), "Acc1");
+        assert_eq!(metric_shown(&mut r, &s2, "gemini-m2-2-id"), "Acc2");
+        let (_, boxes2) = r.render(s2, 2.0).expect("render 2-account");
+        assert!(boxes2.contains_key("gemini-m2-1-bg"));
+        assert!(boxes2.contains_key("gemini-m2-2-bg"));
+        assert!(!boxes2.contains_key("gemini-five_hour-bar"));
+        assert!(!boxes2.contains_key("gemini-m4-1-bg"));
+
+        // 3) 4-account mode
+        let mut s4 = Snapshot::default();
+        s4.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_reading(&mut s4, "ai.antigravity.multi_active", Value::int(4), "", "");
+        add_reading(&mut s4, "ai.antigravity.slot_count", Value::int(4), "", "");
+        for idx in 1..=4 {
+            let name = format!("Acc{idx}");
+            add_reading(&mut s4, &format!("ai.antigravity.active.{idx}.id"), Value::Str(name.clone()), "", &name);
+            add_reading(&mut s4, &format!("ai.antigravity.active.{idx}.status"), Value::Str("current".into()), "", "");
+        }
+        let vis4 = active_ids(&r, &s4);
+        assert!(vis4.contains(&"gemini-m4-1-id".to_string()));
+        assert!(vis4.contains(&"gemini-m4-4-id".to_string()));
+        assert!(!vis4.contains(&"gemini-m2-1-id".to_string()));
+        assert!(!vis4.contains(&"gemini-multi-list".to_string()));
+        let (_, boxes4) = r.render(s4, 3.0).expect("render 4-account");
+        assert!(boxes4.contains_key("gemini-m4-1-bg"));
+        assert!(boxes4.contains_key("gemini-m4-4-bg"));
+        assert!(!boxes4.contains_key("gemini-m2-1-bg"));
+
+        // 4) 5-account compact bar cards (m5)
+        let mut s5 = Snapshot::default();
+        s5.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_reading(&mut s5, "ai.antigravity.multi_active", Value::int(5), "", "");
+        add_reading(&mut s5, "ai.antigravity.slot_count", Value::int(5), "", "");
+        for idx in 1..=5 {
+            let name = format!("Acc{idx}");
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.id"), Value::Str(name.clone()), "", &name);
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.status"), Value::Str("current".into()), "", "");
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.gemini.five_hour"), Value::Float(15.0), "%", "");
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.gemini.five_hour_age"), Value::Float(5.0), "s", "");
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.gemini.week"), Value::Float(30.0), "%", "");
+            add_reading(&mut s5, &format!("ai.antigravity.active.{idx}.gemini.week_age"), Value::Float(5.0), "s", "");
+        }
+        let vis5 = active_ids(&r, &s5);
+        for idx in 1..=5 {
+            assert!(vis5.contains(&format!("gemini-m5-{idx}-id")));
+            assert!(vis5.contains(&format!("gemini-m5-{idx}-5h-bar")));
+            assert!(vis5.contains(&format!("gemini-m5-{idx}-7d-bar")));
+        }
+        assert!(!vis5.contains(&"gemini-m4-1-id".to_string()));
+        assert!(vis5.contains(&"claude-context".to_string()));
+        assert!(vis5.contains(&"chatgpt-tokens-day".to_string()));
+        let (_, boxes5) = r.render(s5, 4.0).expect("render 5-account m5");
+        for idx in 1..=5 {
+            assert!(boxes5.contains_key(&format!("gemini-m5-{idx}-bg")));
+            assert!(boxes5.contains_key(&format!("gemini-m5-{idx}-5h-bar")));
+            assert!(boxes5.contains_key(&format!("gemini-m5-{idx}-7d-bar")));
+        }
+
+        let unexpected_warnings: Vec<String> = r
+            .warnings()
+            .into_iter()
+            .filter(|w| has_freetype || !w.contains("font"))
+            .collect();
+        assert!(unexpected_warnings.is_empty(), "unexpected warnings: {:?}", unexpected_warnings);
+    }
+
+    #[test]
+    fn test_bug_majesty_overflow_borrowing_and_revert() {
+        use crate::renderer::Options;
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fonts_dir = root.join("data/fonts");
+        let env = lp_theme::Env { fonts_dir };
+        let theme = lp_theme::load_theme(&root.join("data/themes/duyhai-majesty-1920x462"), &env)
+            .expect("duyhai-majesty-1920x462 loads");
+        let mut r = Renderer::new(theme, &env, Options { preview: true, animate: false, dither: false })
+            .expect("renderer");
+        let has_freetype = lp_text::freetype_version().is_ok();
+
+        let add_reading = |snap: &mut Snapshot, key: &str, value: Value, unit: &str, label: &str| {
+            let mut rd = Reading::of(value);
+            rd.unit = unit.to_string();
+            rd.label = label.to_string();
+            snap.readings.insert(key.to_string(), rd);
+        };
+        let active_ids = |r: &Renderer, snap: &Snapshot| -> Vec<String> {
+            r.widgets
+                .iter()
+                .filter(|w| widget::flag(w, "visible", true) && !r.missing(w, snap))
+                .map(|w| widget::text(w, "id").to_string())
+                .collect()
+        };
+        let add_agy_base = |snap: &mut Snapshot, count: usize| {
+            add_reading(snap, "ai.antigravity.multi_active", Value::int(count as i64), "", "");
+            add_reading(snap, "ai.antigravity.slot_count", Value::int(count as i64), "", "");
+            for idx in 1..=count.min(5) {
+                let name = format!("AGY{idx}");
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.id"), Value::Str(name.clone()), "", &name);
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.status"), Value::Str("current".into()), "", "");
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.gemini.five_hour"), Value::Float(10.0), "%", "");
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.gemini.five_hour_age"), Value::Float(5.0), "s", "");
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.gemini.week"), Value::Float(20.0), "%", "");
+                add_reading(snap, &format!("ai.antigravity.active.{idx}.gemini.week_age"), Value::Float(5.0), "s", "");
+            }
+        };
+        let add_overflow_host = |snap: &mut Snapshot,
+                                 host: &str,
+                                 owner: &str,
+                                 wing_join: &str,
+                                 slots: &[(&str, f64, f64)]| {
+            add_reading(
+                snap,
+                &format!("ai.overflow.{host}.active"),
+                Value::int(slots.len() as i64),
+                "",
+                "",
+            );
+            add_reading(
+                snap,
+                &format!("ai.overflow.{host}.owner"),
+                Value::Str(owner.into()),
+                "",
+                "",
+            );
+            add_reading(
+                snap,
+                &format!("ai.overflow.{host}.wing_join"),
+                Value::Str(wing_join.into()),
+                "",
+                "",
+            );
+            if slots.len() >= 2 {
+                add_reading(snap, &format!("ai.overflow.{host}.compact"), Value::int(1), "", "");
+            }
+            let (top_slot, bottom_slot): (Option<&(&str, f64, f64)>, Option<&(&str, f64, f64)>) =
+                match slots {
+                    [one] => (None, Some(one)),
+                    [one, two, ..] => (Some(one), Some(two)),
+                    [] => (None, None),
+                };
+            for (row_name, slot) in [("top", top_slot), ("bottom", bottom_slot)] {
+                if let Some((id, v5, v7)) = slot {
+                    add_reading(
+                        snap,
+                        &format!("ai.overflow.{host}.row.{row_name}.id"),
+                        Value::Str((*id).into()),
+                        "",
+                        id,
+                    );
+                    add_reading(
+                        snap,
+                        &format!("ai.overflow.{host}.row.{row_name}.status"),
+                        Value::Str("current".into()),
+                        "",
+                        "",
+                    );
+                    add_reading(
+                        snap,
+                        &format!("ai.overflow.{host}.row.{row_name}.five_hour"),
+                        Value::Float(*v5),
+                        "%",
+                        "",
+                    );
+                    add_reading(
+                        snap,
+                        &format!("ai.overflow.{host}.row.{row_name}.five_hour_reset"),
+                        Value::Float(1800.0),
+                        "s",
+                        "",
+                    );
+                    add_reading(
+                        snap,
+                        &format!("ai.overflow.{host}.row.{row_name}.week"),
+                        Value::Float(*v7),
+                        "%",
+                        "",
+                    );
+                }
+            }
+        };
+
+        let rgb_at = |img: &lp_pixels::Image, x: usize, y: usize| -> [u8; 3] {
+            let row = img.row(y);
+            let step = if img.mode() == lp_pixels::Mode::RGBA { 4 } else { 3 };
+            let b = x * step;
+            [row[b], row[b + 1], row[b + 2]]
+        };
+
+        // 0) Baseline 5 AGY accounts (no overflow, normal 3 separate panels)
+        let mut s5 = Snapshot::default();
+        s5.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_agy_base(&mut s5, 5);
+        let (img5, boxes5) = r.render(s5, 0.5).expect("render baseline 5-account");
+        assert!(boxes5.contains_key("claude-panel"));
+        assert!(boxes5.contains_key("gemini-panel"));
+
+        // 1) 6 AGY accounts: 5 in AGY + 1 full-size overflow card on Claude bottom (y=399, 418x42),
+        // seamlessly L-joined across x=1447..1458 with 10px gap below donor_1 (y=381..391)
+        let mut s6 = Snapshot::default();
+        s6.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_agy_base(&mut s6, 6);
+        add_reading(&mut s6, "ai.panel.claude.shape", Value::Str("donor_1".into()), "", "");
+        add_reading(&mut s6, "ai.panel.antigravity.shape", Value::Str("ext_l1".into()), "", "");
+        add_overflow_host(&mut s6, "claude", "antigravity", "right", &[("AGY6", 12.0, 44.0)]);
+        let vis6 = active_ids(&r, &s6);
+        assert!(vis6.contains(&"gemini-m5-5-id".to_string()));
+        assert!(vis6.contains(&"overflow-claude-bottom-id".to_string()));
+        assert!(vis6.contains(&"overflow-claude-bottom-5h-bar-antigravity".to_string()));
+        assert!(!vis6.contains(&"overflow-claude-top-bg".to_string()));
+        assert!(!vis6.contains(&"claude-context".to_string()));
+        assert!(vis6.contains(&"chatgpt-tokens-day".to_string()));
+        let (img6, boxes6) = r.render(s6, 1.0).expect("render 6-account overflow");
+        assert_eq!(boxes6["overflow-claude-bottom-bg"], [1018, 399, 418, 42]);
+        assert_eq!(boxes6["gemini-m5-5-bg"], [1470, 399, 418, 42]);
+        assert_eq!(boxes6["panel-claude-donor-1"], [1006, 179, 442, 202]);
+        assert_eq!(boxes6["panel-antigravity-ext-l1-fillet"], [1448, 381, 11, 11]);
+        assert!(!boxes6.contains_key("claude-panel"));
+        assert!(!boxes6.contains_key("gemini-panel"));
+        // Former gold borders at x=1447 & x=1458 are gone, and gap x=1452 is now glass-shaded
+        assert!(rgb_at(&img5, 1447, 415)[0] > rgb_at(&img6, 1447, 415)[0] + 40);
+        assert!(rgb_at(&img5, 1458, 415)[0] > rgb_at(&img6, 1458, 415)[0] + 40);
+        assert!(rgb_at(&img6, 1452, 415)[0] < rgb_at(&img5, 1452, 415)[0]);
+        // Inner concave fillet at (1448, 381, 11, 11): (1450, 383) stays unshaded background,
+        // (1458, 391) is glass fill (no sharp gold border), and (1455, 388) lies on the gold concave arc
+        assert_eq!(rgb_at(&img6, 1450, 383), rgb_at(&img5, 1450, 383));
+        assert!(rgb_at(&img5, 1458, 391)[0] > rgb_at(&img6, 1458, 391)[0] + 40);
+        assert!(rgb_at(&img6, 1455, 388)[0] > rgb_at(&img6, 1458, 391)[0] + 40);
+        // 10px gap between donor_1 (ends y=381) and wing (starts y=391) is unshaded
+        assert!(rgb_at(&img6, 1018, 386)[0] > rgb_at(&img5, 1018, 386)[0]);
+
+        // 2) 7 AGY accounts: top (y=354) + bottom (y=399) full-size cards on Claude + compact single-account donor
+        let mut s7 = Snapshot::default();
+        s7.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_agy_base(&mut s7, 7);
+        add_reading(&mut s7, "ai.panel.claude.shape", Value::Str("donor_2".into()), "", "");
+        add_reading(&mut s7, "ai.panel.antigravity.shape", Value::Str("ext_l2".into()), "", "");
+        add_overflow_host(
+            &mut s7,
+            "claude",
+            "antigravity",
+            "right",
+            &[("AGY6", 12.0, 44.0), ("AGY7", 25.0, 60.0)],
+        );
+        let vis7 = active_ids(&r, &s7);
+        assert!(vis7.contains(&"claude-profile-compact".to_string()));
+        assert!(!vis7.contains(&"claude-profile".to_string()));
+        let (_, boxes7) = r.render(s7, 1.5).expect("render 7-account overflow");
+        assert_eq!(boxes7["overflow-claude-top-bg"], [1018, 354, 418, 42]);
+        assert_eq!(boxes7["overflow-claude-bottom-bg"], [1018, 399, 418, 42]);
+        assert_eq!(boxes7["panel-claude-donor-2"], [1006, 179, 442, 157]);
+
+        // 3) 9 AGY accounts: seamless bridge across Claude (#6..#7) and Codex (#8..#9)
+        let mut s9 = Snapshot::default();
+        s9.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_agy_base(&mut s9, 9);
+        add_reading(&mut s9, "ai.panel.codex.shape", Value::Str("donor_2".into()), "", "");
+        add_reading(&mut s9, "ai.panel.claude.shape", Value::Str("donor_2".into()), "", "");
+        add_reading(&mut s9, "ai.panel.antigravity.shape", Value::Str("ext_l2".into()), "", "");
+        add_overflow_host(
+            &mut s9,
+            "claude",
+            "antigravity",
+            "both_from_right",
+            &[("AGY6", 12.0, 44.0), ("AGY7", 25.0, 60.0)],
+        );
+        add_overflow_host(
+            &mut s9,
+            "codex",
+            "antigravity",
+            "right",
+            &[("AGY8", 30.0, 70.0), ("AGY9", 40.0, 80.0)],
+        );
+        let (_, boxes9) = r.render(s9, 2.0).expect("render 9-account overflow");
+        assert_eq!(boxes9["overflow-claude-top-bg"], [1018, 354, 418, 42]);
+        assert_eq!(boxes9["overflow-codex-bottom-bg"], [566, 399, 418, 42]);
+        assert!(boxes9.contains_key("overflow-codex-bottom-7d-bar-antigravity"));
+        assert!(boxes9.contains_key("overflow-claude-wing-2-both-right"));
+
+        // 4) Revert back to 5 AGY accounts: restores Claude and Codex bottom widgets & 3 full panels
+        let mut s_rev = Snapshot::default();
+        s_rev.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_agy_base(&mut s_rev, 5);
+        let vis_rev = active_ids(&r, &s_rev);
+        assert!(vis_rev.contains(&"claude-context".to_string()));
+        assert!(vis_rev.contains(&"claude-tokens-note".to_string()));
+        assert!(vis_rev.contains(&"claude-footer".to_string()));
+        assert!(vis_rev.contains(&"chatgpt-tokens-day".to_string()));
+        assert!(vis_rev.contains(&"chatgpt-tokens-week".to_string()));
+        assert!(vis_rev.contains(&"chatgpt-footer".to_string()));
+        assert!(vis_rev.contains(&"claude-panel".to_string()));
+        assert!(!vis_rev.contains(&"overflow-claude-bottom-bg".to_string()));
+        assert!(!vis_rev.contains(&"overflow-codex-bottom-bg".to_string()));
+        r.render(s_rev, 3.0).expect("render reverted 5-account");
+
+        // 5) Cross-platform: Codex -> Claude (#6) & Claude -> AGY (#6)
+        let mut s_cross = Snapshot::default();
+        s_cross.now = crate::snapshot::Moment::date(2026, 12, 16);
+        add_reading(&mut s_cross, "ai.panel.codex.shape", Value::Str("ext_r1".into()), "", "");
+        add_reading(&mut s_cross, "ai.panel.claude.shape", Value::Str("donor_1".into()), "", "");
+        add_overflow_host(&mut s_cross, "claude", "codex", "left", &[("CDX6", 15.0, 25.0)]);
+        add_reading(&mut s_cross, "ai.panel.antigravity.shape", Value::Str("donor_1".into()), "", "");
+        add_overflow_host(&mut s_cross, "antigravity", "claude", "isolated", &[("CLD6", 35.0, 55.0)]);
+        let vis_cross = active_ids(&r, &s_cross);
+        assert!(vis_cross.contains(&"overflow-claude-bottom-5h-bar-codex".to_string()));
+        assert!(vis_cross.contains(&"overflow-antigravity-bottom-5h-bar-claude".to_string()));
+        assert!(!vis_cross.contains(&"gemini-footer".to_string()));
+        let (_, boxes_cross) = r.render(s_cross, 4.0).expect("render cross-platform overflow");
+        assert!(boxes_cross.contains_key("overflow-claude-bottom-5h-bar-codex"));
+        assert!(boxes_cross.contains_key("overflow-antigravity-bottom-5h-bar-claude"));
+
+        let unexpected_warnings: Vec<String> = r
+            .warnings()
+            .into_iter()
+            .filter(|w| has_freetype || !w.contains("font"))
+            .collect();
+        assert!(unexpected_warnings.is_empty(), "unexpected warnings: {:?}", unexpected_warnings);
+    }
+
+    #[test]
+    fn test_regression_majesty_overflow_revert_restores_all_single_account_info() {
+        use crate::renderer::Options;
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fonts_dir = root.join("data/fonts");
+        let env = lp_theme::Env { fonts_dir };
+        let theme = lp_theme::load_theme(&root.join("data/themes/duyhai-majesty-1920x462"), &env)
+            .expect("duyhai-majesty-1920x462 loads");
+        let mut r = Renderer::new(
+            theme,
+            &env,
+            Options {
+                preview: true,
+                animate: false,
+                dither: false,
+            },
+        )
+        .expect("renderer");
+
+        let add = |snap: &mut Snapshot, key: &str, value: Value, unit: &str, label: &str| {
+            let mut rd = Reading::of(value);
+            rd.unit = unit.to_string();
+            rd.label = label.to_string();
+            snap.readings.insert(key.to_string(), rd);
+        };
+        let active_ids = |r: &Renderer, snap: &Snapshot| -> Vec<String> {
+            r.widgets
+                .iter()
+                .filter(|w| widget::flag(w, "visible", true) && !r.missing(w, snap))
+                .map(|w| widget::text(w, "id").to_string())
+                .collect()
+        };
+
+        let make_full_single = || -> Snapshot {
+            let mut s = Snapshot::default();
+            s.now = crate::snapshot::Moment::date(2026, 12, 16);
+            // Codex 1-account full info
+            add(&mut s, "ai.codex.profile", Value::Str("CodexMain".into()), "", "");
+            add(&mut s, "ai.codex.slot_count", Value::int(1), "", "");
+            add(&mut s, "ai.codex.five_hour", Value::Float(20.0), "%", "");
+            add(&mut s, "ai.codex.five_hour_age", Value::Float(10.0), "s", "");
+            add(&mut s, "ai.codex.five_hour_reset", Value::Float(3600.0), "s", "");
+            add(&mut s, "ai.codex.week", Value::Float(26.0), "%", "");
+            add(&mut s, "ai.codex.week_age", Value::Float(10.0), "s", "");
+            add(&mut s, "ai.codex.week_reset", Value::Float(86400.0), "s", "");
+            add(&mut s, "ai.codex.tokens_today", Value::int(1234), "", "");
+            add(&mut s, "ai.codex.tokens_week", Value::int(12_400_000), "", "");
+            // Claude 1-account full info
+            add(&mut s, "ai.claude.profile", Value::Str("Claude1".into()), "", "");
+            add(&mut s, "ai.claude.slot_count", Value::int(1), "", "");
+            add(&mut s, "ai.claude.five_hour", Value::Float(5.0), "%", "");
+            add(&mut s, "ai.claude.five_hour_age", Value::Float(15.0), "s", "");
+            add(&mut s, "ai.claude.five_hour_reset", Value::Float(2400.0), "s", "");
+            add(&mut s, "ai.claude.week", Value::Float(10.0), "%", "");
+            add(&mut s, "ai.claude.week_age", Value::Float(15.0), "s", "");
+            add(&mut s, "ai.claude.week_reset", Value::Float(172800.0), "s", "");
+            add(&mut s, "ai.claude.context", Value::Float(42.0), "%", "");
+            // Antigravity 1-account full info
+            add(&mut s, "ai.antigravity.profile", Value::Str("Acc1".into()), "", "");
+            add(&mut s, "ai.antigravity.slot_count", Value::int(1), "", "");
+            add(&mut s, "ai.antigravity.gemini.five_hour", Value::Float(3.0), "%", "");
+            add(&mut s, "ai.antigravity.gemini.five_hour_age", Value::Float(8.0), "s", "");
+            add(&mut s, "ai.antigravity.gemini.five_hour_reset", Value::Float(1800.0), "s", "");
+            add(&mut s, "ai.antigravity.gemini.week", Value::Float(6.0), "%", "");
+            add(&mut s, "ai.antigravity.gemini.week_age", Value::Float(8.0), "s", "");
+            add(&mut s, "ai.antigravity.gemini.week_reset", Value::Float(43200.0), "s", "");
+            add(&mut s, "ai.antigravity.third_party.five_hour", Value::Float(14.0), "%", "");
+            add(&mut s, "ai.antigravity.third_party.week", Value::Float(28.0), "%", "");
+            s
+        };
+
+        let expected_single_ids = [
+            "chatgpt-panel",
+            "chatgpt-profile",
+            "chatgpt-five_hour-label",
+            "chatgpt-five_hour-bar",
+            "chatgpt-five_hour-reset",
+            "chatgpt-week-label",
+            "chatgpt-week-bar",
+            "chatgpt-week-reset",
+            "chatgpt-tokens-day",
+            "chatgpt-tokens-week",
+            "chatgpt-footer",
+            "claude-panel",
+            "claude-profile",
+            "claude-five_hour-label",
+            "claude-five_hour-bar",
+            "claude-five_hour-reset",
+            "claude-week-label",
+            "claude-week-bar",
+            "claude-week-reset",
+            "claude-context",
+            "claude-tokens-note",
+            "claude-footer",
+            "gemini-panel",
+            "gemini-source",
+            "gemini-five_hour-label",
+            "gemini-five_hour-bar",
+            "gemini-five_hour-reset",
+            "gemini-week-label",
+            "gemini-week-bar",
+            "gemini-week-reset",
+            "gemini-3p-5h",
+            "gemini-3p-week",
+            "gemini-footer",
+        ];
+
+        let s_orig = make_full_single();
+        let vis_before = active_ids(&r, &s_orig);
+        for id in expected_single_ids {
+            assert!(vis_before.contains(&id.to_string()), "before missing {id}");
+        }
+        let (img_before, boxes_before) = r.render(s_orig, 0.5).expect("render original");
+
+        // Transition (a): AGY 9-account overflow borrowing both Claude (2-row compact) and Codex (2-row compact)
+        let mut s_agy9 = make_full_single();
+        add(&mut s_agy9, "ai.antigravity.multi_active", Value::int(9), "", "");
+        add(&mut s_agy9, "ai.antigravity.slot_count", Value::int(9), "", "");
+        add(&mut s_agy9, "ai.panel.codex.shape", Value::Str("donor_2".into()), "", "");
+        add(&mut s_agy9, "ai.panel.claude.shape", Value::Str("donor_2".into()), "", "");
+        add(&mut s_agy9, "ai.panel.antigravity.shape", Value::Str("ext_l2".into()), "", "");
+        for (host, join, rows) in [
+            ("claude", "both_from_right", [("AGY6", 10.0), ("AGY7", 20.0)]),
+            ("codex", "right", [("AGY8", 30.0), ("AGY9", 40.0)]),
+        ] {
+            add(&mut s_agy9, &format!("ai.overflow.{host}.active"), Value::int(2), "", "");
+            add(&mut s_agy9, &format!("ai.overflow.{host}.owner"), Value::Str("antigravity".into()), "", "");
+            add(&mut s_agy9, &format!("ai.overflow.{host}.compact"), Value::int(1), "", "");
+            add(&mut s_agy9, &format!("ai.overflow.{host}.wing_join"), Value::Str(join.into()), "", "");
+            for (row_name, (id, v)) in ["top", "bottom"].into_iter().zip(rows) {
+                add(&mut s_agy9, &format!("ai.overflow.{host}.row.{row_name}.id"), Value::Str(id.into()), "", id);
+                add(&mut s_agy9, &format!("ai.overflow.{host}.row.{row_name}.status"), Value::Str("current".into()), "", "");
+                add(&mut s_agy9, &format!("ai.overflow.{host}.row.{row_name}.five_hour"), Value::Float(v), "%", "");
+                add(&mut s_agy9, &format!("ai.overflow.{host}.row.{row_name}.week"), Value::Float(v), "%", "");
+            }
+        }
+        let vis_agy9 = active_ids(&r, &s_agy9);
+        assert!(vis_agy9.contains(&"chatgpt-profile-compact".to_string()));
+        assert!(vis_agy9.contains(&"claude-profile-compact".to_string()));
+        let (_, boxes_agy9) = r.render(s_agy9, 1.5).expect("render agy9");
+        assert!(boxes_agy9.contains_key("chatgpt-five_hour-bar-compact"));
+        assert!(boxes_agy9.contains_key("claude-five_hour-bar-compact"));
+
+        // Transition (b): Codex 7-account borrowing Claude & Claude 7-account borrowing Antigravity
+        let mut s_cc = make_full_single();
+        add(&mut s_cc, "ai.codex.multi_active", Value::int(7), "", "");
+        add(&mut s_cc, "ai.panel.codex.shape", Value::Str("ext_r2".into()), "", "");
+        add(&mut s_cc, "ai.panel.claude.shape", Value::Str("donor_2".into()), "", "");
+        add(&mut s_cc, "ai.overflow.claude.active", Value::int(2), "", "");
+        add(&mut s_cc, "ai.overflow.claude.owner", Value::Str("codex".into()), "", "");
+        add(&mut s_cc, "ai.overflow.claude.compact", Value::int(1), "", "");
+        add(&mut s_cc, "ai.overflow.claude.wing_join", Value::Str("left".into()), "", "");
+        add(&mut s_cc, "ai.overflow.claude.row.top.id", Value::Str("CDX6".into()), "", "CDX6");
+        add(&mut s_cc, "ai.overflow.claude.row.bottom.id", Value::Str("CDX7".into()), "", "CDX7");
+        add(&mut s_cc, "ai.panel.antigravity.shape", Value::Str("donor_2".into()), "", "");
+        add(&mut s_cc, "ai.overflow.antigravity.active", Value::int(2), "", "");
+        add(&mut s_cc, "ai.overflow.antigravity.owner", Value::Str("claude".into()), "", "");
+        add(&mut s_cc, "ai.overflow.antigravity.compact", Value::int(1), "", "");
+        add(&mut s_cc, "ai.overflow.antigravity.wing_join", Value::Str("isolated".into()), "", "");
+        add(&mut s_cc, "ai.overflow.antigravity.row.top.id", Value::Str("CLD6".into()), "", "CLD6");
+        add(&mut s_cc, "ai.overflow.antigravity.row.bottom.id", Value::Str("CLD7".into()), "", "CLD7");
+        let vis_cc = active_ids(&r, &s_cc);
+        assert!(vis_cc.contains(&"gemini-source-compact".to_string()));
+        let (_, boxes_cc) = r.render(s_cc, 2.5).expect("render codex/claude overflow");
+        assert!(boxes_cc.contains_key("gemini-five_hour-bar-compact"));
+
+        // Revert back to original single-account state across all 3 platforms
+        let s_after = make_full_single();
+        let vis_after = active_ids(&r, &s_after);
+        assert_eq!(vis_after, vis_before);
+        for id in expected_single_ids {
+            assert!(vis_after.contains(&id.to_string()), "after missing {id}");
+        }
+        assert!(!vis_after.iter().any(|id| id.starts_with("overflow-") || id.starts_with("panel-") || id.ends_with("-compact")));
+        let (img_after, boxes_after) = r.render(s_after, 3.5).expect("render reverted");
+        assert_eq!(boxes_after, boxes_before);
+        assert_eq!(img_before.as_bytes(), img_after.as_bytes(), "reverted frame must be pixel-identical to original");
+    }
 }

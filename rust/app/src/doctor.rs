@@ -1493,7 +1493,7 @@ mod tests {
         assert!(said.contains("answers, but sends no temperatures or power"));
 
         let data = std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/lhm_data.json"),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/lhm_data.json"),
         )
         .unwrap();
         let Ok(Value::Dict(tree)) = lp_py::json::loads(&data) else {

@@ -77,3 +77,17 @@ tests/** -linguist-detectable
 /sensorhost/src/Reader.cs -text
 /sensorhost/src/Serve.cs -text
 /sensorhost/src/Service.cs -text
+
+# DH 17.03 AGY multi-profile update
+/data/themes/dh1703-all-accounts/assets/background.png -text
+/data/themes/dh1703-all-accounts/theme.json -text
+/rust/services/src/agents_agy_multi.rs -text
+/rust/services/src/lib.rs -text
+/tools/dh1703_accounts/AGY_MULTI.py -text
+/tools/dh1703_accounts/DH_AI_Accounts.py -text
+/tools/dh1703_accounts/OPEN_DH_AGY_WORKER.cmd -text
+/tools/dh1703_accounts/OPEN_DH_AI_ACCOUNTS.cmd -text
+/tools/dh1703_accounts/README.vi.md -text
+/tools/dh1703_accounts/REPAIR_DH_AGY_WORKER.cmd -text
+/tools/dh1703_accounts/test_accounts.py -text
+/tools/dh1703_accounts/test_agy_multi.py -text

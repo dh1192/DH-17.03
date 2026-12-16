@@ -2,7 +2,7 @@
 # against the Python app it replaces.
 [workspace]
 resolver = "2"
-members = ["py", "rights", "pixels", "decode", "text", "devices", "i18n", "theme", "config", "render", "net", "sensors", "services", "check", "app", "desktop"]
+members = ["py", "rights", "pixels", "decode", "text", "devices", "i18n", "theme", "config", "render", "net", "sensors", "services", "app", "desktop"]
 
 [workspace.package]
 version = "0.1.0"

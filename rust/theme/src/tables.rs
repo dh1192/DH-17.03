@@ -249,6 +249,8 @@ pub static WIDGETS: &[(&str, &[Field])] = &[
         f("outline", "color?", Given::None),
         f("outline_width", "int", Given::Int(1)),
         f("backdrop_blur", "int", Given::Int(0)),
+        f("corners", "string", Given::Str("")),
+        f("outline_sides", "string", Given::Str("")),
     ]),
     ("text", &[
         f("text", "text", Given::Str("Label")),

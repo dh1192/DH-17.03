@@ -1,0 +1,90 @@
+[
+  {
+    "path": "assets/libre-panel.png",
+    "sha256": "72C16A322DA4CBE2F04F649A287E5DAD67C4F981BD94B73DAF396ADD6350078C"
+  },
+  {
+    "path": "editor/app/core/app.js",
+    "sha256": "3E3FA09A0F0B01A1242AB2D5C6118E8ED67E8E79AF68734238F76653A9EDD742"
+  },
+  {
+    "path": "editor/app/core/i18n.js",
+    "sha256": "B0EB6B0AD7AF55377519AFCE5F728017091002EADEC932ADCDD48A45CFEAE460"
+  },
+  {
+    "path": "editor/app/index.html",
+    "sha256": "4AEA57992C8E97B8FEA3CCA4C0893AE8D3937550FD5BA73AF70A1D3C875D0C59"
+  },
+  {
+    "path": "editor/app/shell/header.js",
+    "sha256": "4AA72FFC70A26887722CF61B4BC85A758EB35C18C03E723A1EBE326DDC288423"
+  },
+  {
+    "path": "editor/app/views/design/fields.js",
+    "sha256": "3F604C2A9821126EB92BBC2FA668B0B5CA31F3828790405D36B729343ACC9B49"
+  },
+  {
+    "path": "editor/app/views/design/inspector.js",
+    "sha256": "3551D712E040CAE1A3E9BC6EADC3601F2D3CE562276F56B48B00E6CBCAAB1EED"
+  },
+  {
+    "path": "editor/app/views/design/ops.js",
+    "sha256": "DFE91672BFF0F75EA4474890C5CC2C242A3A781D291D03A17FE44344FA048C94"
+  },
+  {
+    "path": "editor/app/views/home/news.js",
+    "sha256": "1CFE9269C128BF4D99383AAB553F0666420ED2AC0B8D8F9C0D96581CF49F0765"
+  },
+  {
+    "path": "editor/app/views/home/panel.js",
+    "sha256": "3AF924EC33E8685A97BECA70A75CCB942F1D9791DB910DE89E7EC79DF304B9A0"
+  },
+  {
+    "path": "editor/app/views/settings/about.js",
+    "sha256": "64B6BEBAC9BE2E9523F5C16FC9D1D62DA774A45D8AB3F195D01BC40499C2A595"
+  },
+  {
+    "path": "editor/app/views/settings/agents.js",
+    "sha256": "83FFF9625EC2E08F204C51E533C47873D8C827B6B4DC7A8B3F8228CDDAAF4441"
+  },
+  {
+    "path": "editor/app/views/settings/services.js",
+    "sha256": "579641B0963428B76BFAC87F144650B10B1714AA2BC8CE8536C40EE156B6D87A"
+  },
+  {
+    "path": "editor/app/views/settings/system.js",
+    "sha256": "581D5EAA88F61D761A9B7F8B4EFACA951108102163ABC2A5F55ACB8651A04134"
+  },
+  {
+    "path": "editor/static/icon.png",
+    "sha256": "72C16A322DA4CBE2F04F649A287E5DAD67C4F981BD94B73DAF396ADD6350078C"
+  },
+  {
+    "path": "themes/ai-monitor-chanh-huy-bao/assets/background.png",
+    "sha256": "10152381ECE563B95499C4E86501714527A21D54A518056218B2CF1F788415BB"
+  },
+  {
+    "path": "themes/ai-monitor-chanh-huy-bao/theme.json",
+    "sha256": "A55AE000EA95FAC4ADBAA24503D3D2A4306C9E3AA612AFCAA3D94E78C696B56A"
+  },
+  {
+    "path": "themes/dh1703-multi-accounts/assets/background.png",
+    "sha256": "FBCAEB9ACFC6D10525CBDC628B94CB5C17FE713444890971D7AA09BEB674CB13"
+  },
+  {
+    "path": "themes/dh1703-multi-accounts/theme.json",
+    "sha256": "AE307C3E2ADEC5DB778B8F17300EBE2BBC874C48F181D553807AC2003050F90E"
+  },
+  {
+    "path": "themes/duyhai-majesty-1920x462/assets/background.png",
+    "sha256": "FBCAEB9ACFC6D10525CBDC628B94CB5C17FE713444890971D7AA09BEB674CB13"
+  },
+  {
+    "path": "themes/duyhai-majesty-1920x462/theme.json",
+    "sha256": "37BD9E1B66531A460FB9D0043C9C7D8643BF81C8BD3739AAB4A3B79F4B734FB4"
+  },
+  {
+    "path": "themes/libre-default/theme.json",
+    "sha256": "718B19100FAF0FB5EBDD5251ECB24F687CFC512DE94F5A5408BCAF2A1EE6F401"
+  }
+]

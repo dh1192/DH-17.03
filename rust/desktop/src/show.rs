@@ -387,6 +387,10 @@ mod native {
             .with_inner_size(LogicalSize::new(width, height))
             .with_min_inner_size(LogicalSize::new(MIN_SIZE.0, MIN_SIZE.1))
             .with_maximized(maximized);
+        #[cfg(windows)]
+        {
+            builder = builder.with_visible(false);
+        }
         if let Some(icon) = icon() {
             builder = builder.with_window_icon(Some(icon));
         }
@@ -495,6 +499,11 @@ mod native {
                 return 0;
             }
         };
+        #[cfg(windows)]
+        {
+            window.set_visible(true);
+            window.set_focus();
+        }
         let (page, token) = access::split_token(url);
         let shown_page = Rc::new(std::cell::RefCell::new((page, token)));
         let dirty = Cell::new(false);

@@ -208,9 +208,13 @@ const OPTIONS = {
     label: () => t("Monitor Antigravity CLI quota"),
     hint: () => t("Opt in to current local Antigravity CLI login (agy 1.5.28+). No account switching, no model prompt. Refresh about every three minutes, including without an AI theme; unknown data is never replaced with zero."),
   },
+  "agents.antigravity_multi_usage": {
+    label: () => "Google AI: theo dõi nhiều hồ sơ",
+    hint: () => "Theo dõi nhiều tài khoản Antigravity bằng cách đăng nhập qua Chrome ngay trong app (hỗ trợ cả relay cũ). Dữ liệu hết hạn tự ẩn.",
+  },
   "agents.multi_profile_usage": {
     label: () => t("Monitor multiple AI accounts"),
-    hint: () => t("Opt in to polling all registered profiles, up to four per provider. Works without an AI theme on screen. Each account is checked separately; requests are sequential and may take longer. The selected profile still supplies the old theme sensors."),
+    hint: () => t("Opt in to polling all registered profiles. Works without an AI theme on screen. Each account is checked separately; requests are sequential and may take longer. The selected profile still supplies the old theme sensors."),
   },
   "agents.claude_profiles": {
     label: () => t("Claude local profiles"),
